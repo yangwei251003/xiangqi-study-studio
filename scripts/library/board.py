@@ -14,8 +14,10 @@ def to_ff(m):
 def from_ff(m):
     a,b,c,d=re.fullmatch(r'([a-i])(10|[1-9])([a-i])(10|[1-9])',m).groups()
     return a+str(int(b)-1)+c+str(int(d)-1)
+@lru_cache(maxsize=25000)
 def next_fen(fen,move):
     return ff.get_fen('xiangqi',fen,[to_ff(move)])
+@lru_cache(maxsize=25000)
 def legal(fen):
     return [from_ff(m) for m in ff.legal_moves('xiangqi',fen,[])]
 def name(p):
@@ -63,6 +65,7 @@ def attacked(board,a,enemy=True):
 def checkers(board,red):
     king=next((s for s,p in board.items() if p==('k' if red else 'K')),None)
     return {s for s,p in board.items() if p.isupper()==red and king and strikes(board,s,king)}
+@lru_cache(maxsize=25000)
 def wxf(fen,m):
     w=ff.get_san('xiangqi',fen,to_ff(m),False,ff.NOTATION_XIANGQI_WXF)
     side=fen.split()[1]=='w'; nums=NUM if side else '0123456789'
@@ -115,7 +118,21 @@ def note(fen,m,after,previous=None):
     else:
         allies=sort_targets(now,friends); en=sort_targets(now,enemies)
         if allies: body+='从'+b+'照应'+desc(now,allies[0])+'，后续交换要算这个联络点。'
-        elif en: body+='落在'+b+'后仍瞄住'+desc(now,en[0])+'，应把对方的守子也算进去。'
+        elif en: body+='落在'+b+'后瞄住'+desc(now,en[0])+'，应把对方的守子也算进去。'
         else: body+=name(p)+'从'+a+'转到'+b+'，后续可比较这一'+('横线' if m[1]==m[3] else '纵线')+'上的出路。'
     return wxf(fen,m)+'。'+body
 
+
+def indexed_positions(moves,fen=INITIAL):
+    """Lightweight offline index. Chosen scores go through legal replay on publication."""
+    b=board_at(fen);side=fen.split()[1]; clock,turn=map(int,fen.split()[4:6]);ps=[fen]
+    for m in moves:
+        a,d=m[:2],m[2:]
+        piece=b.pop(a)
+        clock=0 if d in b or piece.lower()=='p' else clock+1
+        b[d]=piece
+        if side=='b': turn+=1
+        side='b' if side=='w' else 'w'
+        board='/'.join(re.sub(r'1+',lambda z:str(len(z[0])), ''.join(b.get(square(x,y),'1') for x in range(9))) for y in reversed(range(10)))
+        ps.append(f'{board} {side} - - {clock} {turn}')
+    return ps
