@@ -18,9 +18,15 @@ self.addEventListener("fetch", (event) => {
     (async () => {
       const cache = await caches.open(CACHE);
       let response;
+      if (/\/assets\/.+-[\w-]{8}\.\w+$/.test(url.pathname)) {
+        response = await cache.match(req);
+      }
       try {
-        response = await fetch(req);
-        if (response.ok) await cache.put(req, response.clone());
+        if (!response) {
+          response = await fetch(req);
+          if (response.ok)
+            event.waitUntil(cache.put(req, response.clone()).catch(() => {}));
+        }
       } catch (err) {
         response = await cache.match(req);
         if (!response) throw err;

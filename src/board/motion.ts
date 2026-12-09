@@ -14,6 +14,18 @@ export interface MoveBeat {
   contact: number
   height: number
   onLand: () => void
+  onFinish?: () => void
+}
+
+// Measure visible frames. A stalled first paint must not consume the whole flight.
+export function flightClock() {
+  let last = -1,
+    elapsed = 0
+  return (now: number, duration: number) => {
+    if (last >= 0) elapsed += Math.min(100, Math.max(0, now - last))
+    last = now
+    return Math.min(1, elapsed / duration)
+  }
 }
 
 export function moveBeat(
@@ -53,7 +65,7 @@ export function moveBeat(
   }
 }
 
-export function pose(beat: MoveBeat, t: number) {
+export function pose(beat: MoveBeat, t: number, gentle = false) {
   const prep = clamp(t / beat.anticipation)
   const air = clamp(
     (t - beat.anticipation) / (beat.contact - beat.anticipation),
@@ -64,10 +76,10 @@ export function pose(beat: MoveBeat, t: number) {
   const kick = 1 - (1 - clamp(after / 0.76)) ** 2
   return {
     travel: smooth(air),
-    lift: crest * beat.height + rebound * 0.085,
-    scale: 1 + crest * 0.23,
-    tilt: crest * Math.cos(Math.PI * air) * 0.23,
-    squash: Math.sin(Math.PI * prep) * 0.09 + rebound * 0.105,
+    lift: gentle ? crest * 0.24 : crest * beat.height + rebound * 0.085,
+    scale: 1 + crest * (gentle ? 0.045 : 0.23),
+    tilt: gentle ? 0 : crest * Math.cos(Math.PI * air) * 0.23,
+    squash: gentle ? 0 : Math.sin(Math.PI * prep) * 0.09 + rebound * 0.105,
     kick,
     fade: smooth(clamp((after - 0.22) / 0.74)),
     after,

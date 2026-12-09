@@ -15,13 +15,14 @@ import {
 import { bindInput, makeBadge } from './input'
 
 import { createSound } from './sound'
-import { pose, type MoveBeat } from './motion'
+import { flightClock, pose, type MoveBeat } from './motion'
 import { impactWaves, paintRecommendation } from './feedback'
 
 export function flatBoard(
   host: HTMLElement,
   onSquare: (s: string) => void,
 ): BoardView {
+  const systemGentle = matchMedia('(prefers-reduced-motion: reduce)')
   let state: BoardState = { fen: initialFen },
     settings = { ...defaults },
     ratio = 1,
@@ -38,7 +39,7 @@ export function flatBoard(
   const ctx = canvas.getContext('2d')!,
     badge = makeBadge(host)
   let flight: MoveBeat | undefined,
-    started = 0,
+    frameTime = flightClock(),
     landed = false,
     frame = 0,
     pulse = -Infinity
@@ -47,22 +48,22 @@ export function flatBoard(
     landed = true
     host.dataset.phase = 'impact'
     sound.play(state.marker, Boolean(flight.victim))
-    badge.impact(state, settings.reduced, flight.victim)
+    badge.impact(state, settings.reduced || systemGentle.matches, flight.victim)
     pulse = performance.now()
     flight.onLand()
   }
   function render() {
     cancelAnimationFrame(frame)
     const time = performance.now()
-    const t =
-      flight && !settings.reduced
-        ? Math.min(1, (time - started) / flight.duration)
-        : 1
-    const phase = flight && pose(flight, t)
+    const t = flight ? frameTime(time, flight.duration) : 1
+    const phase = flight && pose(flight, t, settings.reduced)
     if (flight && t >= flight.contact) land()
     const elapsed = time - pulse
     const wave =
-      !settings.reduced && elapsed >= 0 && elapsed < 900
+      !settings.reduced &&
+      !systemGentle.matches &&
+      elapsed >= 0 &&
+      elapsed < 900
         ? Math.sin((Math.PI * elapsed) / 900)
         : 0
     const width = host.clientWidth || 320,
@@ -165,12 +166,12 @@ export function flatBoard(
         (phase.tilt * dx) / distance,
         phase.squash,
       )
-      if (landed && !settings.reduced) {
+      if (landed) {
         ctx.save()
         const waves = impactWaves(phase.after, Boolean(flight.victim))
         ctx.globalAlpha = waves.opacity
         ring(flight.to, '#ffe19a', waves.radius)
-        if (flight.victim) {
+        if (flight.victim && !settings.reduced && !systemGentle.matches) {
           ctx.globalAlpha = waves.secondOpacity
           ring(flight.to, '#c4572f', waves.secondRadius)
           ctx.globalAlpha = waves.sparkOpacity
@@ -240,10 +241,18 @@ export function flatBoard(
       landed && t < 1 ? flight?.victim : undefined,
     )
     if (flight && t === 1) {
+      const finished = flight.onFinish
       flight = undefined
       host.dataset.phase = 'idle'
+      finished?.()
     }
-    if (flight || (state.marker && !settings.reduced && elapsed < 900))
+    if (
+      flight ||
+      (state.marker &&
+        !settings.reduced &&
+        !systemGentle.matches &&
+        elapsed < 900)
+    )
       frame = requestAnimationFrame(render)
   }
   const remove = bindInput(
@@ -267,7 +276,7 @@ export function flatBoard(
     setPosition(s) {
       if (s.fen !== state.fen || s.transition !== 'move') {
         flight = s.fen !== state.fen ? s.beat : undefined
-        started = performance.now()
+        frameTime = flightClock()
         pulse = -Infinity
         landed = false
         host.dataset.phase = flight ? 'travel' : 'idle'

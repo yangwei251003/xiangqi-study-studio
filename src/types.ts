@@ -35,7 +35,7 @@ export interface BoardState {
   selected?: string;
   targets?: string[];
   marker?: "check" | "mate" | "key";
-  transition?: "move" | "branch" | "chapter" | "jump";
+  transition?: "move" | "branch" | "chapter" | "jump" | "restore";
   annotated?: string[];
   recommended?: string;
   checks?: string[];

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { createSound } from './sound'
-import { pose, type MoveBeat } from './motion'
+import { flightClock, pose, type MoveBeat } from './motion'
 import { paintRecommendation, impactWaves } from './feedback'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -72,12 +72,15 @@ export function createBoard(
   let view = createScene(host, gl, onSquare)
   function lost(e: Event) {
     e.preventDefault()
-    const pending = host.dataset.phase === 'travel' ? state.beat : undefined
+    const pending = state.beat
+    const travelling = host.dataset.phase === 'travel'
+    const active = host.dataset.phase !== 'idle'
     view.dispose()
     view = flatBoard(host, onSquare)
     view.configure(opts)
     view.setPosition({ ...state, beat: undefined })
-    pending?.onLand()
+    if (travelling) pending?.onLand()
+    if (active) pending?.onFinish?.()
   }
   canvas.addEventListener('webglcontextlost', lost, { once: true })
   return {
@@ -107,6 +110,7 @@ function createScene(
   renderer: T.WebGLRenderer,
   onSquare: (s: string) => void,
 ): BoardView {
+  const systemGentle = matchMedia('(prefers-reduced-motion: reduce)')
   let settings = { ...defaults },
     state: BoardState = { fen: initialFen },
     dirty = true,
@@ -538,7 +542,11 @@ function createScene(
     host.dataset.phase = 'impact'
     pulseStart = performance.now()
     sound.play(state.marker, Boolean(activeBeat.victim))
-    badge.impact(state, settings.reduced, activeBeat.victim)
+    badge.impact(
+      state,
+      settings.reduced || systemGentle.matches,
+      activeBeat.victim,
+    )
     effectRunning = Boolean(state.marker)
     redrawGuides()
     activeBeat.onLand()
@@ -634,6 +642,7 @@ function createScene(
     camera.zoom = 1
     camera.updateProjectionMatrix()
   }
+  let frameTime = flightClock()
   function setState(next: BoardState) {
     const old = state,
       changed = old.fen !== next.fen
@@ -652,7 +661,8 @@ function createScene(
       if (
         next.transition === 'chapter' &&
         old.transition !== 'chapter' &&
-        !settings.reduced
+        !settings.reduced &&
+        !systemGentle.matches
       ) {
         makeSheet(old)
         motionStart = performance.now()
@@ -675,7 +685,11 @@ function createScene(
       remaining = new Map(stones),
       desired = position(next.fen)
     const [src, dest] = lastSquares(next.last),
-      animated = changed && stones.size > 0 && !settings.reduced
+      animated =
+        changed &&
+        stones.size > 0 &&
+        next.transition !== 'restore' &&
+        (Boolean(activeBeat) || (!settings.reduced && !systemGentle.matches))
     stones.clear()
     function keep(stone: Stone, square: string) {
       remaining.delete(stone.square)
@@ -732,6 +746,7 @@ function createScene(
         fade,
       })
     }
+    frameTime = flightClock()
     motionStart = pulseStart = performance.now()
     flightKind = next.transition
     effectRunning = !activeBeat && Boolean(next.marker)
@@ -748,6 +763,7 @@ function createScene(
       host.dataset.phase = 'travel'
       if (!animated) {
         land()
+        activeBeat.onFinish?.()
         activeBeat = undefined
         badge.set(next)
         host.dataset.phase = 'idle'
@@ -823,9 +839,16 @@ function createScene(
       return
     dirty = false
     const now = performance.now(),
-      time = duration ? Math.min(1, (now - motionStart) / duration) : 1
+      time =
+        activeBeat && duration
+          ? frameTime(now, duration)
+          : duration
+            ? Math.min(1, (now - motionStart) / duration)
+            : 1
     if (motions.length || sheet) {
-      const phase = activeBeat ? pose(activeBeat, time) : undefined
+      const phase = activeBeat
+        ? pose(activeBeat, time, settings.reduced)
+        : undefined
       const ease = phase?.travel ?? time * time * (3 - 2 * time)
       for (const m of motions) {
         if (m.fade) {
@@ -884,7 +907,10 @@ function createScene(
         const waves = impactWaves(phase.after, Boolean(activeBeat.victim))
         halo.scale.setScalar(waves.radius / 0.46)
         haloMat.opacity = waves.opacity
-        echo.visible = rays.visible = Boolean(activeBeat.victim)
+        echo.visible = rays.visible =
+          !settings.reduced &&
+          !systemGentle.matches &&
+          Boolean(activeBeat.victim)
         echo.position.copy(halo.position)
         echo.position.y += 0.005
         echo.scale.setScalar(waves.secondRadius / 0.46)
@@ -911,9 +937,18 @@ function createScene(
         camera.zoom = 1 - 0.062 * Math.sin(Math.PI * time)
         camera.updateProjectionMatrix()
       }
-      if (time === 1) settle()
+      if (time === 1) {
+        const finished = activeBeat?.onFinish
+        settle()
+        finished?.()
+      }
     }
-    if (state.marker && (!activeBeat || landed) && !settings.reduced) {
+    if (
+      state.marker &&
+      (!activeBeat || landed) &&
+      !settings.reduced &&
+      !systemGentle.matches
+    ) {
       const t = Math.min(
           1,
           (now - pulseStart) / (state.marker === 'mate' ? 1250 : 760),
@@ -949,9 +984,11 @@ function createScene(
       sound.sync()
       ctrl.enabled = settings.rotate
       canvas.style.cursor = settings.rotate ? 'grab' : 'pointer'
-      if (faceChanged || settings.reduced) {
+      if (faceChanged && activeBeat) {
+        const finished = activeBeat.onFinish
         land()
         settle()
+        finished?.()
       }
       if (faceChanged) skin()
       redrawGuides()

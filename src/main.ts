@@ -409,6 +409,7 @@ async function action(a: string, v: string) {
       closeModal();
       beginDuel();
       navigate("reader", true);
+      window.scrollTo({top:0,behavior:"instant"});
       return;
     case "import":
       importModal();

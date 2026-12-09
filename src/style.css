@@ -1283,6 +1283,12 @@ select:focus-visible {
   .board-callout {font-size: 13px; padding: .12em .58em; letter-spacing: .055em; top: 4px}
 }
 .boardtools .mobile-board-guide { display: none; }
+#boardbar .motion-style span { display: inline; }
+#boardhost[data-preview]::after {
+  content: attr(data-preview); position: absolute; left: 10px; bottom: 8px;
+  color: #fff6db; background: #264d40; border: 1px solid #9db7a0;
+  border-radius: 4px; padding: 3px 8px; font-size: 12px; pointer-events: none;
+}
 @media (max-width: 700px) {
   .boardtools .mobile-board-guide { display: inline-flex; }
 }
