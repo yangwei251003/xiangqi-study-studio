@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | [Three.js](https://github.com/mrdoob/three.js/) | MIT。实际版本见 package-lock.json | WebGL 画面与 OrbitControls，棋具几何、木纹和字面由本项目生成 |
 | [pikafish-js rules](https://github.com/Maicarons/pikafish-js/tree/3868fdf5ad0a7c5eeefd1dc23479832fadf7aba8/packages/rules) | @pikafish-js/rules 1.0.0，AGPL-3.0-or-later | 规则、走子合法性和中文记谱 |
+| [Pikafish](https://github.com/official-pikafish/Pikafish) · [WASM v0.1.0](https://github.com/brianhliou/pikafish-wasm) | 代码 GPL-3.0，NNUE 权重另有许可，商用须获授权 | 本机神经评估与主变搜索。[确切源码、重建方式、权重校验与许可](public/engine/pikafish-v1/README.md) |
 | [Fairy-Stockfish WASM](https://github.com/fairy-stockfish/fairy-stockfish.wasm/tree/b2e693ef1e111233ce3fb40685921708b3276ed6) | fairy-stockfish-nnue.wasm 1.1.12，GPL-3.0，上游版本带 AUTHORS 与 Copying.txt | 实时本机象棋搜索，使用经典评估。源码及构建说明在所链上游提交，二进制按锁文件原样复制 |
 | [Supabase JS](https://github.com/supabase/supabase-js) | MIT | 学习记录同步、设备或邮箱认证 |
 | [微软中文神经语音](https://learn.microsoft.com/azure/ai-services/speech-service/language-support?tabs=tts) | zh-CN-XiaoxiaoNeural | 棋评与报着在微软服务端合成，站内只含生成的音频。录制工具使用 [edge-tts](https://github.com/rany2/edge-tts)，重制脚本见 scripts/record-xiaoxiao.py。 |

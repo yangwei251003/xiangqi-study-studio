@@ -18,7 +18,11 @@ import {
   checkingLines,
   positionExplanation,
 } from "./chess";
-import { warmEngine, analyse } from "./engine";
+import { warmEngine, analyse, type Analysis } from "./engine";
+import "./coach.css";
+import {findShortMate} from "./mate-search";
+import {strongSearch, strongReady, warmStrong, hasStrongSupport} from "./pikafish";
+import {explainLine, planText, studyReference, type Evidence, type PlanStep} from "./coach";
 import { catalog, labels, findStudy } from "./library";
 import { featured } from "./featured";
 import { read, save, last, record } from "./storage";
@@ -89,12 +93,25 @@ let lastDrawnFen = "";
 let boardPosition: BoardState | undefined;
 let previewOrigin: BoardState | undefined;
 let hintBusy = false;
+type CoachLine = { title:string; steps:PlanStep[]; depth?:number; evaluation?:string };
+function redEvaluation(a:Analysis,redToMove:boolean){
+  const sign=redToMove?1:-1;
+  if(a.mate!==undefined && a.mate!==0)return (a.mate*sign>0?"红":"黑")+"方有引擎杀势";
+  if(a.cp===undefined)return "";
+  const red=a.cp*sign;
+  return "红方评分 "+(red>0?"+":"")+(red/100).toFixed(2);
+}
+let variations:CoachLine[] = [], reference:Evidence|undefined;
+let deepBusy=false, deepStatus="", deepId=0, deepFen="";
+function clearAssessment(){
+  deepId++; deepBusy=false; deepStatus=""; deepFen=""; variations=[]; reference=undefined;
+}
 let inputEvents: AbortController | undefined;
 let hintRoute:
   | {
       fen: string;
       move: string;
-      source: "book" | "engine" | "quick";
+      source: "book" | "engine" | "quick" | "record";
       alternatives: string[];
     }
   | undefined;
@@ -141,6 +158,7 @@ function persist() {
 }
 function cancel() {
   generation++;
+  clearAssessment();
   stopVoice();
   finishMove?.();
   finishMove = undefined;
@@ -298,6 +316,13 @@ function acceptReply(move: string) {
     feedback = "本线练习完成。";
   }
 }
+async function opponentSearch(root:string,path:string[],ms:number,_only:undefined,valid:()=>boolean,fen:string):Promise<Analysis>{
+  if(strongReady()){
+    try {return (await strongSearch(root,path,fen,ms,1,valid))[0];}
+    catch(e){if(!valid())throw e;}
+  }
+  return analyse(root,path,ms,undefined,valid,fen);
+}
 async function resumeReply() {
   const t = generation;
   engineBusy = true;
@@ -310,7 +335,7 @@ async function resumeReply() {
       acceptReply(state.bookReply);
       return;
     }
-    const a = await analyse(
+    const a = await opponentSearch(
       getRoot(),
       getLine().moves.slice(0, state.ply),
       300,
@@ -412,12 +437,18 @@ export function mountReader(el: HTMLElement) {
     { signal: inputEvents.signal },
   );
   el.innerHTML =
-    '<div id="readhead"></div><div class="workbench"><section class="stage"><div class="boardframe"><div id="boardbar"></div><div id="boardhost" aria-label="中国象棋棋盘"></div></div><div id="mobilebrief"></div><div id="playbar"></div><div id="scoretrack"></div></section><aside class="inspector" id="inspector"></aside></div>';
+    '<div id="readhead"></div><div class="workbench"><section class="stage"><div class="boardframe"><div id="boardbar"></div><div id="boardhost" aria-label="中国象棋棋盘"></div></div><div id="mobilebrief"></div><div class="mobile-plan" data-plan-panel></div><div id="playbar"></div><div id="scoretrack"></div></section><aside class="inspector" id="inspector"></aside></div>';
   board = createBoard(el.querySelector("#boardhost")!, onSquare);
   board.configure(settings);
   draw("chapter");
-  if (state.mode === "duel") warmEngine();
+  if (state.mode === "duel") {warmEngine();warmStrong();}
   if (state.pendingReply && !g.status().over) void resumeReply();
+  else if (sessionStorage.getItem("resume-deep-fen") === g.fen) {
+    sessionStorage.removeItem("resume-deep-fen");
+    if (hasStrongSupport()) void giveHint().then(() => {
+      if (hintRoute?.source === "book") void assessPosition("deep");
+    });
+  }
 }
 function revealBoard() {
   const frame = host?.querySelector(".boardframe");
@@ -432,7 +463,7 @@ function stopPreview() {
   host?.querySelector("#boardhost")?.removeAttribute("data-preview");
   board?.setPosition({ ...original, transition: "restore", beat: undefined });
 }
-async function previewHint() {
+async function previewHint(moves?: string[]) {
   const route = hintRoute,
     token = generation;
   if (!route) return;
@@ -447,24 +478,30 @@ async function previewHint() {
   )
     return;
   stopPreview();
-  const origin = boardPosition;
+  const origin = {...boardPosition};
   const trial = new Game(origin.fen);
-  trial.moveUcci(route.move);
+  const sequence=moves?.length?moves.slice(0,9):[route.move];
+  let index=0;
+  previewOrigin=origin;
+  function next(){
+  if(previewOrigin!==origin || !board)return;
+  if(index>=sequence.length){stopPreview();if(route!==hintRoute && token===generation)draw("restore");return;}
+  const fromFen=trial.fen,move=sequence[index++];
+  try {trial.moveUcci(move);} catch {stopPreview();return;}
   const status = trial.status();
-  const beat = moveBeat(origin.fen, route.move, rate, () => {});
-  if (!beat) return;
-  previewOrigin = origin;
-  host?.querySelector("#boardhost")?.setAttribute("data-preview", "指导试演");
+  const beat = moveBeat(fromFen, move, rate, () => {});
+  if (!beat) { stopPreview();return; }
+  host?.querySelector("#boardhost")?.setAttribute("data-preview", sequence.length===1?"指导试演":"研判试演 "+index+" / "+sequence.length);
   beat.onFinish = () =>
     queueMicrotask(() => {
-      if (previewOrigin === origin) stopPreview();
+      if (previewOrigin === origin) next();
     });
   board.setPosition({
     fen: trial.fen,
-    last: route.move,
+    last: move,
     beat,
     transition: "move",
-    recommended: route.move,
+    recommended: move,
     marker:
       status.reason === "checkmate"
         ? "mate"
@@ -473,6 +510,8 @@ async function previewHint() {
           : undefined,
     checks: status.inCheck ? checkingLines(trial) : [],
   });
+  }
+  next();
 }
 function draw(
   transition: BoardState["transition"] = "move",
@@ -490,6 +529,7 @@ function draw(
         .filter((m) => m.startsWith(selected))
         .map((m) => m.slice(2))
     : [];
+  if (deepFen && deepFen !== g.fen) clearAssessment();
   if (hintRoute && hintRoute.fen !== g.fen) {
     hint = "";
     hintRoute = undefined;
@@ -845,6 +885,8 @@ function renderSide() {
       btn("mobilelines", "变例", { icon: "branch" }) +
       btn("mobilecoach", "棋评", { icon: "layers" }) +
       "</div>";
+  const mobilePlan=host.querySelector(".mobile-plan");
+  if(mobilePlan)mobilePlan.innerHTML=assessmentMarkup();
   const note = read<{ text: string; stars: number }>("note:" + key(), {
     text: "",
     stars: 0,
@@ -895,14 +937,14 @@ function renderSide() {
       ? '<div class="hintbox"><strong>\u2197 ' +
         (hintRoute?.source === "book"
           ? "本线推荐"
-          : hintRoute?.source === "quick"
+          : hintRoute?.source === "record" ? "实谱候选" : hintRoute?.source === "quick"
             ? "快速候选"
             : "引擎推荐") +
         "</strong> " +
         esc(hint) +
         "</div>"
       : "") +
-    '<div class="coachactions">' +
+    '<div data-plan-panel>' + assessmentMarkup() + '</div><div class="coachactions">' +
     btn(
       "hint",
       hintBusy
@@ -1182,7 +1224,7 @@ async function inputMove(m: string) {
   renderSide();
   try {
     if (!reply) {
-      const a = await analyse(
+      const a = await opponentSearch(
         getRoot(),
         getLine().moves.slice(0, state.ply),
         mode === "duel" ? 300 : 500,
@@ -1222,6 +1264,90 @@ async function inputMove(m: string) {
       draw("move", "coach");
     }
   }
+}
+function assessmentMarkup(){
+  if (!hint && !deepStatus && !variations.length) return "";
+  const lines=variations.map((row,i)=>{
+    const first=row.steps[0];
+    if(!first)return "";
+    const sequence=row.steps.map(s=>'<span><small>'+s.side+'</small>'+esc(s.name)+'</span>').join("");
+    return '<section class="coach-variation"><header><b>'+esc(row.title)+'</b>'+
+      (row.depth?'<small>'+(row.evaluation?esc(row.evaluation)+' · ':'')+'深度 '+row.depth+'</small>':'')+'</header>'+
+      '<p>'+esc(planText(row.steps))+'</p><div class="coach-sequence">'+sequence+'</div>'+
+      (row.steps.length>1?btn("planline","推演这条变化",{value:String(i),icon:"play"}):'')+'</section>';
+  }).join("");
+  const ref=reference?'<p class="coach-evidence">同局面实谱 · '+esc(notation(g.fen,reference.move))+
+    '，见于本库 '+reference.games+' 局赛事谱、'+reference.openings+' 个开局专题。'+
+    (safeUrl(reference.url)?'<a href="'+esc(reference.url)+'" target="_blank" rel="noopener">'+esc(reference.title)+' ↗</a>':esc(reference.title))+'</p>':"";
+  return '<div class="coach-plan">'+lines+ref+
+    (deepStatus?'<p class="deep-state" role="status">'+esc(deepStatus)+'</p>':'')+
+    (!hasStrongSupport() && navigator.serviceWorker?.controller && window.self===window.top && !sessionStorage.getItem("deep-reload-attempt")
+      ?btn("enabledeep","保留棋局并重新载入深算",{icon:"reset"}):"")+
+    '<div class="coach-depth">'+btn("deepcoach",deepBusy?"研判中…":"主变深算 · 8 秒",{icon:"target",disabled:deepBusy || engineBusy || hintBusy || g.status().over})+
+    btn("deepcoach","长考 · 30 秒",{value:"study",disabled:deepBusy || engineBusy || hintBusy || g.status().over})+'</div>'+'</div>';
+}
+function refreshAssessment(){
+  for(const panel of document.querySelectorAll<HTMLElement>("[data-plan-panel]"))panel.innerHTML=assessmentMarkup();
+}
+async function attachReference(fen:string,move:string){
+  const token=generation, id=deepId;
+  try{
+    const found=await studyReference(fen,move);
+    if(token===generation && id===deepId && g.fen===fen){reference=found;refreshAssessment();}
+  }catch{ /* The board and search continue without the local study index. */ }
+}
+async function assessPosition(level: "standard" | "deep" | "study"){
+  const principalMs = {standard:2400, deep:8000, study:30000}[level];
+  const replyMs = {standard:1100, deep:3000, study:6000}[level];
+  if(deepBusy || g.status().over || !host)return;
+  const fen=g.fen, token=generation, id=++deepId, root=getRoot(), history=getLine().moves.slice(0,state.ply);
+  const valid=()=>Boolean(host && generation===token && id===deepId && g.fen===fen);
+  const status=(message:string)=>{if(valid() && deepStatus!==message){deepStatus=message;refreshAssessment();}};
+  deepBusy=true;deepFen=fen;
+  const prescribed=hintRoute?.source==="book";
+  if(!prescribed)void attachReference(fen,hintRoute?.move||"");
+  try{
+    const proof=await findShortMate(root,history,fen,level==="standard"?1100:3000,valid);
+    if(!valid())return;
+    if(proof){
+      const steps=explainLine(fen,proof.line), title="已验强杀 · "+proof.turns+" 着内将死";
+      variations=[...(prescribed?variations.filter(v=>v.title==="所选谱线"):[]),{title,steps}];
+      if(proof.alternative)variations.push({title:"对手换一种应法",steps:explainLine(fen,proof.alternative)});
+      if(!prescribed){hintRoute={fen,move:proof.line[0],source:"engine",alternatives:[]};hint=title+"。"+planText(steps);}
+      status(proof.defenses?"首着之后的 "+proof.defenses+" 种合法防守均在限步内将死。":"此着直接将死。");
+      if(!selected && !previewOrigin && !finishMove)draw();else renderSide();
+      return;
+    }
+    if(!hasStrongSupport()){
+      status("当前会话使用轻量搜索。支持隔离的浏览器刷新后可启用皮卡鱼。");
+      return;
+    }
+    status(strongReady()?"皮卡鱼正在比较候选着":"准备皮卡鱼，当前可以继续走棋");
+    const [a]=await strongSearch(root,history,fen,principalMs,1,valid,status);
+    if(!valid())return;
+    const principal=explainLine(fen,a.pv);
+    if(!principal.length)return;
+    const book=prescribed?variations.filter(v=>v.title==="所选谱线"):[];
+    variations=[...book,{title:"皮卡鱼主变",steps:principal,depth:a.depth,evaluation:redEvaluation(a,g.turn==="w")}];
+    if(!prescribed){
+      hintRoute={fen,move:a.best,source:"engine",alternatives:[]};
+      hint="皮卡鱼 NNUE · 深度 "+a.depth+"。"+planText(principal);
+    }
+    void attachReference(fen,a.best);
+    // Do not take a piece out of the player's hand or interrupt an actual move.
+    if(!selected && !previewOrigin && !finishMove)draw();else renderSide();
+    const next=new Game(fen);next.moveUcci(a.best);
+    const legal=next.status();
+    if(!legal.over && legal.legalMoves>1){
+      status("正在复核对手的另一种抵抗");
+      const replies=await strongSearch(root,[...history,a.best],next.fen,replyMs,2,valid);
+      if(!valid())return;
+      const other=replies.find(r=>r.best!==a.pv[1]);
+      if(other)variations.push({title:"对手换一种应法",steps:explainLine(fen,[a.best,...other.pv]),depth:other.depth,evaluation:redEvaluation(other,next.turn==="w")});
+    }
+    status("皮卡鱼 NNUE · "+({standard:"标准",deep:"加深",study:"长考"}[level])+"研判。续着随对手的实际选择变化。");
+  }catch(e){if(valid())status("深算暂不可用："+(e as Error).message);}
+  finally{if(valid()){deepBusy=false;refreshAssessment();}}
 }
 async function giveHint() {
   if (engineBusy || hintBusy || g.status().over) return;
@@ -1278,6 +1404,10 @@ async function giveHint() {
             .join("、") +
           "。"
         : "");
+    deepFen=g.fen;
+    const bookLine=lines[current.idx].moves.slice(current.ply,current.ply+9);
+    variations=[{title:"所选谱线",steps:explainLine(g.fen,bookLine)}];
+    void attachReference(g.fen,current.move);
     draw();
     void previewHint();
     if (settings.coachVoice) speak(hint);
@@ -1285,6 +1415,7 @@ async function giveHint() {
   }
   const token = generation;
   const requestedFen = g.fen;
+  const records=studyReference(requestedFen).catch(()=>undefined);
   hintBusy = true;
   renderSide();
   try {
@@ -1301,13 +1432,20 @@ async function giveHint() {
       requestedFen === g.fen &&
       g.legalMoves().map(moveToUcci).includes(a.best)
     ) {
+      const ref=await Promise.race([records,new Promise<undefined>(done=>setTimeout(()=>done(undefined),70))]);
+      if(token!==generation || requestedFen!==g.fen)return;
+      const useRecord=ref && a.depth<=2 && g.legalMoves().some(m=>moveToUcci(m)===ref.move);
+      deepFen=g.fen;
+      const recordLine=useRecord?findStudy(ref.id)?.lines[ref.line]?.moves.slice(ref.ply):undefined;
+      const firstLine=explainLine(g.fen,useRecord?(recordLine||[ref.move]):a.pv);
+      variations=firstLine.length>1?[{title:useRecord?"实战参照":"快速搜索主变",steps:firstLine,depth:useRecord?undefined:a.depth}]:[];
       hintRoute = {
         fen: g.fen,
-        move: a.best,
-        source: a.depth <= 1 ? "quick" : "engine",
+        move: useRecord?ref.move:a.best,
+        source: useRecord?"record":a.depth <= 1 ? "quick" : "engine",
         alternatives: [],
       };
-      hint =
+      hint = useRecord ? "当前实谱可参照"+notation(g.fen,ref.move)+"。"+planText(firstLine) :
         a.engine +
         " · 深度 " +
         a.depth +
@@ -1321,6 +1459,7 @@ async function giveHint() {
       hintBusy = false;
       draw();
       if (requestedFen === g.fen && hint) {
+        void assessPosition("standard");
         void previewHint();
         if (settings.coachVoice) speak(hint);
       }
@@ -1491,6 +1630,19 @@ export async function readerAction(act: string, v: string): Promise<boolean> {
       revealBoard();
       await giveHint();
       break;
+    case "enabledeep":
+      if (!hasStrongSupport() && navigator.serviceWorker?.controller && window.self===window.top){
+        persist(); sessionStorage.setItem("deep-reload-attempt","1"); sessionStorage.setItem("resume-deep-fen",g.fen); location.reload();
+      }
+      break;
+    case "deepcoach":
+      if (!engineBusy && !hintBusy && !g.status().over) void assessPosition(v==="study"?"study":"deep");
+      break;
+    case "planline": {
+      const row=variations[Number(v)];
+      if(row && deepFen===g.fen){closeModal();revealBoard();void previewHint(row.steps.map(x=>x.move));}
+      break;
+    }
     case "guidebook": {
       const s = study as Study & {
         pitfall?: { moves: string[]; note: string };
@@ -1655,7 +1807,7 @@ export async function readerAction(act: string, v: string): Promise<boolean> {
     case "setmode":
       cancel();
       state.mode = v as Mode;
-      if (state.mode === "duel") warmEngine();
+      if (state.mode === "duel") {warmEngine();warmStrong();}
       state.origin = state.ply;
       state.home = state.index < study.lines.length ? state.index : 0;
       reviewHidden = state.mode === "memory" || !!state.reviewKey;

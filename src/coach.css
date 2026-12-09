@@ -1,0 +1,16 @@
+.mobile-plan { display: none; }
+.coach-plan { display: grid; gap: .75rem; margin: .8rem 0; }
+.coach-variation { background: #f4f4e9; border-left: 3px solid #54745c; padding: .75rem .85rem; border-radius: 0 .45rem .45rem 0; }
+.coach-variation header { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+.coach-variation header small, .deep-state, .coach-evidence { color: #536258; font-size: .79rem; }
+.coach-variation p { font-size: .87rem; line-height: 1.7; margin: .35rem 0; }
+.coach-sequence, .coach-depth { display: flex; align-items: center; flex-wrap: wrap; gap: .32rem .45rem; }
+.coach-sequence { margin: .5rem 0 .65rem; }
+.coach-sequence span { white-space: nowrap; font-size: .83rem; }
+.coach-sequence small { font-size: .68rem; color: #636858; margin-right: .2em; }
+.coach-sequence span:nth-child(odd) small { font-weight: 650; }
+.coach-evidence, .deep-state { line-height: 1.6; margin: 0; }
+.coach-evidence a { color: #285c4a; text-decoration: underline; }
+@media (max-width: 700px) {
+  .mobile-plan:not(:empty) { display: block; padding: 0 .7rem; }
+}
