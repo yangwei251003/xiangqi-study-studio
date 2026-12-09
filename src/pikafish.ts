@@ -21,16 +21,24 @@ function start(): Promise<Engine> {
   if (!hasStrongSupport()) return Promise.reject(Error("当前页面尚未启用共享内存。可刷新后再点深度研判。"));
   label("首次准备皮卡鱼模型，期间可以继续下棋");
   starting = new Promise<Engine>((resolve,reject)=>{
-    const worker = new Worker(new URL("worker.js",directory));
+    const worker = new Worker(new URL("worker.js?loader=2",directory));
     const engine:Engine = {worker,send:command=>worker.postMessage({type:"command",command})};
-    const timer = setTimeout(()=>fault(Error("模型加载耗时较长，可以稍后再试")),150000);
+    let timer:ReturnType<typeof setTimeout>;
+    function waitForProgress() {
+      clearTimeout(timer);
+      timer=setTimeout(()=>fault(Error("模型长时间未收到数据，请检查网络后重试")),120000);
+    }
+    waitForProgress();
     function fault(error:Error) {
       clearTimeout(timer); worker.terminate(); instance=undefined; starting=undefined;
       engine.fail?.(error); reject(error);
     }
     worker.onerror=()=>fault(Error("当前设备未能启动皮卡鱼"));
     worker.onmessage=({data}:{data:Info})=>{
-      if(data.type==="net-progress") label("准备皮卡鱼模型 "+Math.floor(100*(data.loaded||0)/(data.total||1))+"%");
+      if(data.type==="net-progress") {
+        waitForProgress();
+        label("准备皮卡鱼模型 "+Math.floor(100*(data.loaded||0)/(data.total||1))+"%");
+      }
       if(data.type==="ready") engine.send("uci");
       if(data.type==="error") fault(Error(data.error||"模型加载失败"));
       if(data.type!=="line") return;
