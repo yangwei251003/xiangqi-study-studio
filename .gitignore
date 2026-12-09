@@ -5,3 +5,5 @@ dist/
 .vercel/
 *.log
 
+public/engine/vendor/
+public/licenses/
