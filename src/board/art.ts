@@ -160,11 +160,11 @@ export function paintBoard(skin: BoardSettings['skin'], coordinates: boolean) {
   ctx.fillText('楚　河', -2, 0.01)
   ctx.fillText('漢　界', 2, 0.01)
   if (coordinates) {
-    ctx.font = '0.21px Georgia, SimSun, serif'
+    ctx.font = '0.24px Georgia, SimSun, serif'
     ctx.fillStyle = ink
     for (let x = 0; x < 9; x++) {
-      ctx.fillText(String(x + 1), x - 4, -5.08)
-      ctx.fillText('九八七六五四三二一'[x], x - 4, 5.09)
+      ctx.fillText(String(x + 1), x - 4, -5.18)
+      ctx.fillText('九八七六五四三二一'[x], x - 4, 5.16)
     }
   }
   return canvas
