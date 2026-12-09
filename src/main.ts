@@ -409,7 +409,7 @@ async function action(a: string, v: string) {
       closeModal();
       beginDuel();
       navigate("reader", true);
-      window.scrollTo({top:0,behavior:"instant"});
+      window.scrollTo({ top: 0, behavior: "instant" });
       return;
     case "import":
       importModal();
@@ -560,7 +560,47 @@ document.addEventListener("keydown", (e) => {
 subscribe(() => {
   if (page === "plan" && !document.querySelector(".modal")) render();
 });
+async function prepareOfflineBoard() {
+  if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;
+  const input = new AbortController();
+  const markActive = () => input.abort();
+  for (const event of ["pointerdown", "keydown", "touchstart"]) {
+    document.addEventListener(event, markActive, {
+      capture: true,
+      passive: true,
+      signal: input.signal,
+    });
+  }
+  try {
+    const started = performance.now();
+    await navigator.serviceWorker.register("./sw.js");
+    await navigator.serviceWorker.ready;
+    if (
+      crossOriginIsolated ||
+      sessionStorage.getItem("coi-reloaded") ||
+      input.signal.aborted
+    )
+      return;
+    if (!navigator.serviceWorker.controller)
+      await new Promise<void>((resolve) =>
+        navigator.serviceWorker.addEventListener(
+          "controllerchange",
+          () => resolve(),
+          { once: true },
+        ),
+      );
+    if (!input.signal.aborted && performance.now() - started < 2000) {
+      sessionStorage.setItem("coi-reloaded", "1");
+      location.reload();
+    }
+  } catch {
+    // The local search and board work without a service worker.
+  } finally {
+    input.abort();
+  }
+}
 async function start() {
+  void prepareOfflineBoard();
   const savedId = read<{ id: string } | null>("reader", null)?.id;
   const immediate =
     !savedId || savedId === featured.id || savedId === "free-game";
@@ -573,24 +613,6 @@ async function start() {
     restoreStudy();
     render();
   } else if (page !== "reader" && !document.querySelector(".modal")) render();
-  if (import.meta.env.PROD && "serviceWorker" in navigator) {
-    try {
-      await navigator.serviceWorker.register("./sw.js");
-      await navigator.serviceWorker.ready;
-      if (!crossOriginIsolated && !sessionStorage.getItem("coi-reloaded")) {
-        sessionStorage.setItem("coi-reloaded", "1");
-        if (navigator.serviceWorker.controller) location.reload();
-        else
-          navigator.serviceWorker.addEventListener(
-            "controllerchange",
-            () => location.reload(),
-            { once: true },
-          );
-      }
-    } catch {
-      /* The study reader works without an offline cache. */
-    }
-  }
 }
 startMusic();
 void start().catch((e) => {

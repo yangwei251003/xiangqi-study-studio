@@ -84,7 +84,7 @@ python scripts/record-xiaoxiao.py voice-corpus.json voice-takes
 python scripts/package-xiaoxiao.py voice-takes public/voice/xiaoxiao
 ```
 
-Vite 从锁定的 npm 包复制引擎到构建目录。网页使用相对路径，可部署至 GitHub Pages 的仓库子路径。静态站通过同源 Service Worker 为引擎提供隔离头，支持响应头配置的宿主可直接设置 COOP 与 COEP。浏览器首次打开静态站时可能刷新一次。
+Vite 从锁定的 npm 包复制引擎到构建目录。网页使用相对路径，可部署至 GitHub Pages 的仓库子路径。静态站通过同源 Service Worker 为引擎提供隔离头，支持响应头配置的宿主可直接设置 COOP 与 COEP。首次打开站点时，只在尚未操作棋盘且隔离环境很快准备好时自动刷新一次。已经开始下棋就继续当前会话，下次打开时使用准备好的隔离环境。
 
 源码在 `main`，上线文件在 `gh-pages`。网页的静态资源由 Pages 托管，学习事件和设备配对由独立的 Supabase 项目提供。自托管时在自己的 Supabase 项目执行 `backend/schema.sql` 和 `backend/pairing.sql`，启用匿名身份，设置站点登录回调，并在 `src/cloud.ts` 填入项目网址和**公开发布键**。学习事件按设备组实施行级访问控制。
 
