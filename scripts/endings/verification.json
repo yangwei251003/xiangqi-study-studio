@@ -1,0 +1,527 @@
+{
+  "validator": "pyffish 0.0.91, xiangqi variant",
+  "fileSha256": "64c78878e4ee518f2eab565e1bd910e71f9089c868c6fa3b38adf4fd1abafabf",
+  "totals": {
+    "positions": 1439,
+    "defenderNodes": 271,
+    "defenderReplies": 552,
+    "mateLeaves": 399
+  },
+  "mateFamilies": {
+    "马后炮": 3,
+    "铁门栓": 3,
+    "大胆穿心": 3,
+    "双车错": 3,
+    "马炮双将": 3,
+    "重炮杀": 3,
+    "天地炮": 3,
+    "白脸将": 3,
+    "挂角马": 3,
+    "卧槽马": 3,
+    "钓鱼马": 3,
+    "八角马": 3,
+    "侧面虎": 3,
+    "双马饮泉": 3,
+    "二路夹车炮": 3,
+    "二鬼拍门": 3,
+    "臣压君": 3,
+    "闷宫": 3,
+    "立马车": 3,
+    "双车胁士": 3,
+    "海底捞月": 3
+  },
+  "mateCount": 63,
+  "boundaryCount": 8,
+  "transitionCount": 4,
+  "studies": [
+    {
+      "id": "mate-01-1",
+      "positions": 4,
+      "defenderNodes": 1,
+      "defenderReplies": 1,
+      "mateLeaves": 1
+    },
+    {
+      "id": "mate-01-2",
+      "positions": 30,
+      "defenderNodes": 9,
+      "defenderReplies": 13,
+      "mateLeaves": 7
+    },
+    {
+      "id": "mate-01-3",
+      "positions": 19,
+      "defenderNodes": 6,
+      "defenderReplies": 8,
+      "mateLeaves": 4
+    },
+    {
+      "id": "mate-02-1",
+      "positions": 4,
+      "defenderNodes": 1,
+      "defenderReplies": 1,
+      "mateLeaves": 1
+    },
+    {
+      "id": "mate-02-2",
+      "positions": 32,
+      "defenderNodes": 4,
+      "defenderReplies": 15,
+      "mateLeaves": 12
+    },
+    {
+      "id": "mate-02-3",
+      "positions": 4,
+      "defenderNodes": 1,
+      "defenderReplies": 1,
+      "mateLeaves": 1
+    },
+    {
+      "id": "mate-03-1",
+      "positions": 4,
+      "defenderNodes": 1,
+      "defenderReplies": 1,
+      "mateLeaves": 1
+    },
+    {
+      "id": "mate-03-2",
+      "positions": 12,
+      "defenderNodes": 3,
+      "defenderReplies": 5,
+      "mateLeaves": 3
+    },
+    {
+      "id": "mate-03-3",
+      "positions": 16,
+      "defenderNodes": 4,
+      "defenderReplies": 7,
+      "mateLeaves": 4
+    },
+    {
+      "id": "mate-04-1",
+      "positions": 13,
+      "defenderNodes": 2,
+      "defenderReplies": 5,
+      "mateLeaves": 5
+    },
+    {
+      "id": "mate-04-2",
+      "positions": 48,
+      "defenderNodes": 8,
+      "defenderReplies": 22,
+      "mateLeaves": 17
+    },
+    {
+      "id": "mate-04-3",
+      "positions": 31,
+      "defenderNodes": 10,
+      "defenderReplies": 13,
+      "mateLeaves": 7
+    },
+    {
+      "id": "mate-05-1",
+      "positions": 6,
+      "defenderNodes": 1,
+      "defenderReplies": 2,
+      "mateLeaves": 2
+    },
+    {
+      "id": "mate-05-2",
+      "positions": 6,
+      "defenderNodes": 1,
+      "defenderReplies": 2,
+      "mateLeaves": 2
+    },
+    {
+      "id": "mate-05-3",
+      "positions": 71,
+      "defenderNodes": 11,
+      "defenderReplies": 33,
+      "mateLeaves": 26
+    },
+    {
+      "id": "mate-06-1",
+      "positions": 6,
+      "defenderNodes": 1,
+      "defenderReplies": 2,
+      "mateLeaves": 2
+    },
+    {
+      "id": "mate-06-2",
+      "positions": 6,
+      "defenderNodes": 1,
+      "defenderReplies": 2,
+      "mateLeaves": 2
+    },
+    {
+      "id": "mate-06-3",
+      "positions": 6,
+      "defenderNodes": 1,
+      "defenderReplies": 2,
+      "mateLeaves": 2
+    },
+    {
+      "id": "mate-07-1",
+      "positions": 21,
+      "defenderNodes": 4,
+      "defenderReplies": 8,
+      "mateLeaves": 8
+    },
+    {
+      "id": "mate-07-2",
+      "positions": 16,
+      "defenderNodes": 3,
+      "defenderReplies": 6,
+      "mateLeaves": 6
+    },
+    {
+      "id": "mate-07-3",
+      "positions": 12,
+      "defenderNodes": 3,
+      "defenderReplies": 5,
+      "mateLeaves": 3
+    },
+    {
+      "id": "mate-08-1",
+      "positions": 11,
+      "defenderNodes": 2,
+      "defenderReplies": 4,
+      "mateLeaves": 4
+    },
+    {
+      "id": "mate-08-2",
+      "positions": 14,
+      "defenderNodes": 3,
+      "defenderReplies": 6,
+      "mateLeaves": 4
+    },
+    {
+      "id": "mate-08-3",
+      "positions": 8,
+      "defenderNodes": 2,
+      "defenderReplies": 3,
+      "mateLeaves": 2
+    },
+    {
+      "id": "mate-09-1",
+      "positions": 7,
+      "defenderNodes": 2,
+      "defenderReplies": 2,
+      "mateLeaves": 2
+    },
+    {
+      "id": "mate-09-2",
+      "positions": 61,
+      "defenderNodes": 15,
+      "defenderReplies": 28,
+      "mateLeaves": 17
+    },
+    {
+      "id": "mate-09-3",
+      "positions": 51,
+      "defenderNodes": 9,
+      "defenderReplies": 24,
+      "mateLeaves": 17
+    },
+    {
+      "id": "mate-10-1",
+      "positions": 9,
+      "defenderNodes": 2,
+      "defenderReplies": 3,
+      "mateLeaves": 3
+    },
+    {
+      "id": "mate-10-2",
+      "positions": 12,
+      "defenderNodes": 3,
+      "defenderReplies": 5,
+      "mateLeaves": 3
+    },
+    {
+      "id": "mate-10-3",
+      "positions": 6,
+      "defenderNodes": 1,
+      "defenderReplies": 2,
+      "mateLeaves": 2
+    },
+    {
+      "id": "mate-11-1",
+      "positions": 9,
+      "defenderNodes": 2,
+      "defenderReplies": 3,
+      "mateLeaves": 3
+    },
+    {
+      "id": "mate-11-2",
+      "positions": 56,
+      "defenderNodes": 12,
+      "defenderReplies": 26,
+      "mateLeaves": 17
+    },
+    {
+      "id": "mate-11-3",
+      "positions": 18,
+      "defenderNodes": 3,
+      "defenderReplies": 8,
+      "mateLeaves": 6
+    },
+    {
+      "id": "mate-12-1",
+      "positions": 15,
+      "defenderNodes": 2,
+      "defenderReplies": 6,
+      "mateLeaves": 6
+    },
+    {
+      "id": "mate-12-2",
+      "positions": 16,
+      "defenderNodes": 4,
+      "defenderReplies": 7,
+      "mateLeaves": 4
+    },
+    {
+      "id": "mate-12-3",
+      "positions": 10,
+      "defenderNodes": 2,
+      "defenderReplies": 4,
+      "mateLeaves": 3
+    },
+    {
+      "id": "mate-13-1",
+      "positions": 6,
+      "defenderNodes": 1,
+      "defenderReplies": 2,
+      "mateLeaves": 2
+    },
+    {
+      "id": "mate-13-2",
+      "positions": 20,
+      "defenderNodes": 4,
+      "defenderReplies": 9,
+      "mateLeaves": 6
+    },
+    {
+      "id": "mate-13-3",
+      "positions": 21,
+      "defenderNodes": 6,
+      "defenderReplies": 9,
+      "mateLeaves": 5
+    },
+    {
+      "id": "mate-14-1",
+      "positions": 4,
+      "defenderNodes": 1,
+      "defenderReplies": 1,
+      "mateLeaves": 1
+    },
+    {
+      "id": "mate-14-2",
+      "positions": 58,
+      "defenderNodes": 11,
+      "defenderReplies": 27,
+      "mateLeaves": 19
+    },
+    {
+      "id": "mate-14-3",
+      "positions": 32,
+      "defenderNodes": 8,
+      "defenderReplies": 14,
+      "mateLeaves": 9
+    },
+    {
+      "id": "mate-15-1",
+      "positions": 4,
+      "defenderNodes": 1,
+      "defenderReplies": 1,
+      "mateLeaves": 1
+    },
+    {
+      "id": "mate-15-2",
+      "positions": 39,
+      "defenderNodes": 8,
+      "defenderReplies": 18,
+      "mateLeaves": 12
+    },
+    {
+      "id": "mate-15-3",
+      "positions": 6,
+      "defenderNodes": 2,
+      "defenderReplies": 2,
+      "mateLeaves": 1
+    },
+    {
+      "id": "mate-16-1",
+      "positions": 4,
+      "defenderNodes": 1,
+      "defenderReplies": 1,
+      "mateLeaves": 1
+    },
+    {
+      "id": "mate-16-2",
+      "positions": 6,
+      "defenderNodes": 2,
+      "defenderReplies": 2,
+      "mateLeaves": 1
+    },
+    {
+      "id": "mate-16-3",
+      "positions": 6,
+      "defenderNodes": 2,
+      "defenderReplies": 2,
+      "mateLeaves": 1
+    },
+    {
+      "id": "mate-17-1",
+      "positions": 13,
+      "defenderNodes": 2,
+      "defenderReplies": 5,
+      "mateLeaves": 5
+    },
+    {
+      "id": "mate-17-2",
+      "positions": 24,
+      "defenderNodes": 5,
+      "defenderReplies": 11,
+      "mateLeaves": 7
+    },
+    {
+      "id": "mate-17-3",
+      "positions": 141,
+      "defenderNodes": 17,
+      "defenderReplies": 68,
+      "mateLeaves": 55
+    },
+    {
+      "id": "mate-18-1",
+      "positions": 7,
+      "defenderNodes": 2,
+      "defenderReplies": 2,
+      "mateLeaves": 2
+    },
+    {
+      "id": "mate-18-2",
+      "positions": 29,
+      "defenderNodes": 8,
+      "defenderReplies": 12,
+      "mateLeaves": 8
+    },
+    {
+      "id": "mate-18-3",
+      "positions": 26,
+      "defenderNodes": 7,
+      "defenderReplies": 11,
+      "mateLeaves": 7
+    },
+    {
+      "id": "mate-19-1",
+      "positions": 31,
+      "defenderNodes": 4,
+      "defenderReplies": 13,
+      "mateLeaves": 13
+    },
+    {
+      "id": "mate-19-2",
+      "positions": 11,
+      "defenderNodes": 4,
+      "defenderReplies": 4,
+      "mateLeaves": 2
+    },
+    {
+      "id": "mate-19-3",
+      "positions": 20,
+      "defenderNodes": 6,
+      "defenderReplies": 8,
+      "mateLeaves": 5
+    },
+    {
+      "id": "mate-20-1",
+      "positions": 7,
+      "defenderNodes": 2,
+      "defenderReplies": 2,
+      "mateLeaves": 2
+    },
+    {
+      "id": "mate-20-2",
+      "positions": 24,
+      "defenderNodes": 8,
+      "defenderReplies": 10,
+      "mateLeaves": 5
+    },
+    {
+      "id": "mate-20-3",
+      "positions": 54,
+      "defenderNodes": 13,
+      "defenderReplies": 25,
+      "mateLeaves": 15
+    },
+    {
+      "id": "mate-21-1",
+      "positions": 4,
+      "defenderNodes": 1,
+      "defenderReplies": 1,
+      "mateLeaves": 1
+    },
+    {
+      "id": "mate-21-2",
+      "positions": 6,
+      "defenderNodes": 2,
+      "defenderReplies": 2,
+      "mateLeaves": 1
+    },
+    {
+      "id": "mate-21-3",
+      "positions": 12,
+      "defenderNodes": 3,
+      "defenderReplies": 5,
+      "mateLeaves": 3
+    },
+    {
+      "id": "rook-pawn-win",
+      "positions": 13
+    },
+    {
+      "id": "rook-pawn-draw",
+      "positions": 13
+    },
+    {
+      "id": "horse-cannon-win",
+      "positions": 13
+    },
+    {
+      "id": "horse-cannon-draw",
+      "positions": 13
+    },
+    {
+      "id": "cannon-pawn-win",
+      "positions": 8
+    },
+    {
+      "id": "cannon-pawn-draw",
+      "positions": 13
+    },
+    {
+      "id": "two-pawns-win",
+      "positions": 13
+    },
+    {
+      "id": "two-pawns-draw",
+      "positions": 13
+    },
+    {
+      "id": "exchange-rook-pawn-win",
+      "positions": 15
+    },
+    {
+      "id": "exchange-horse-cannon-draw",
+      "positions": 15
+    },
+    {
+      "id": "exchange-cannon-pawn-win",
+      "positions": 10
+    },
+    {
+      "id": "exchange-two-pawns-draw",
+      "positions": 15
+    }
+  ]
+}
