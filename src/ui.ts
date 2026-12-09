@@ -7,6 +7,8 @@ export const esc = (s: unknown) =>
       ]!,
   );
 const paths: Record<string, string> = {
+  music:
+    '<path d="M9 17V6l11-3v11M9 10l11-3"/><ellipse cx="6" cy="18" rx="3" ry="2.4"/><ellipse cx="17" cy="15" rx="3" ry="2.4"/>',
   book: '<path d="M3 4c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1zM12 5v14"/>',
   layers: '<path d="m3 8 9-5 9 5-9 5zM4 12l8 5 8-5M4 16l8 5 8-5"/>',
   flag: '<path d="M5 21V4c5-4 9 3 15-1v11c-6 4-10-3-15 1"/>',

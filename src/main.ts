@@ -1,4 +1,6 @@
 import "./style.css";
+import "./music.css";
+import { startMusic, musicAction } from "./music";
 import {
   catalog,
   labels,
@@ -61,6 +63,7 @@ const $ = (s: string) => document.querySelector<HTMLElement>(s)!;
 const ui = document.querySelector("#app")!;
 ui.innerHTML =
   '<header class="mast"><div class="mastin"><button class="brand" data-act="nav" data-value="reader"><span class="seal">弈</span><b>弈研棋室</b></button><nav id="nav"></nav><div class="accounttools">' +
+  btn("music", "配乐", { icon: "music" }) +
   btn("import", "导入棋谱", { icon: "upload" }) +
   btn("account", "同步进度", { icon: "cloud" }) +
   '</div></div></header><main id="content"></main><footer><span class="footmark">弈</span><span>弈研棋室</span><div>' +
@@ -330,6 +333,10 @@ async function analyseGame(s: Study) {
   }
 }
 async function action(a: string, v: string) {
+  if (a === "music" || a.startsWith("music-")) {
+    musicAction(a, v);
+    return;
+  }
   switch (a) {
     case "nav":
       navigate(v);
@@ -584,6 +591,7 @@ async function start() {
     }
   }
 }
+startMusic();
 void start().catch((e) => {
   ui.innerHTML =
     "<main><h1>棋谱载入失败</h1><p>" +

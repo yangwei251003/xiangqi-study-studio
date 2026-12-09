@@ -6,6 +6,8 @@ self.addEventListener("fetch", (event) => {
     url = new URL(req.url);
   if (
     req.method !== "GET" ||
+    req.headers.has("Range") ||
+    url.pathname.includes("/music/") ||
     url.origin !== location.origin ||
     url.pathname.endsWith("/sw.js") ||
     url.searchParams.has("code") ||
