@@ -55,6 +55,14 @@ def safe(call,arg):
     try: return call(arg)
     except Exception as e: print('source unavailable:',arg,str(e),flush=True); return None
 if __name__=='__main__':
+    import sys
+    if '--locked' in sys.argv:
+        gids=json.loads(Path(__file__).with_name('sample-ids.json').read_text('utf8'))
+        with ThreadPoolExecutor(4) as pool:
+            for result in pool.map(game,gids):
+                pass
+        print('Cached',len(gids),'selected factual scorecards.')
+        sys.exit(0)
     with ThreadPoolExecutor(5) as pool: rows=list(pool.map(lambda v:safe(code_rows,v),CODES))
     gids={1692,3472}
     for code, group in zip(CODES,rows):

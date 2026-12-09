@@ -11,7 +11,10 @@
   ],
   "source": {
    "label": "2003年11月2日 武汉 · 2003年全国象棋个人锦标赛 第5轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=1692"
+   "url": "https://www.xqbase.com/xqbase/?gameid=1692",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "1c2ee7ff159794dfe70a6d43e30f633e070702d3e3efc4135492c7927f3124b3"
   },
   "players": [
    "申鹏",
@@ -759,7 +762,9 @@
     "prompt": "比较车四进四与炮五平四。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2003年11月2日 武汉",
+  "round": "第5轮"
  },
  {
   "id": "master-1231",
@@ -773,7 +778,10 @@
   ],
   "source": {
    "label": "2002年11月7日 江西宜春 · 2002年全国象棋个人锦标赛 第6轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=1231"
+   "url": "https://www.xqbase.com/xqbase/?gameid=1231",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "bc191def5a90d2e40b57e19cd624d4764f81f01d477d291db8cf88f76a1dbf7b"
   },
   "players": [
    "万春林",
@@ -1203,7 +1211,9 @@
     "prompt": "比较车二进四与车五平二。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2002年11月7日 江西宜春",
+  "round": "第6轮"
  },
  {
   "id": "master-2946",
@@ -1217,7 +1227,10 @@
   ],
   "source": {
    "label": "2004年11月3日 重庆璧山 · 2004年全国象棋个人锦标赛 第2轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=2946"
+   "url": "https://www.xqbase.com/xqbase/?gameid=2946",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "2fb7e26a60576ba7b54c3afa72cfa27f38dc4aa766c6dffedf5b0390bb27118a"
   },
   "players": [
    "郑新年",
@@ -1701,7 +1714,9 @@
     "prompt": "比较车7退1与炮3平4。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2004年11月3日 重庆璧山",
+  "round": "第2轮"
  },
  {
   "id": "master-2975",
@@ -1715,7 +1730,10 @@
   ],
   "source": {
    "label": "2004年11月5日 重庆璧山 · 2004年全国象棋个人锦标赛 第4轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=2975"
+   "url": "https://www.xqbase.com/xqbase/?gameid=2975",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "42ce4c4b6c3a78b2c3607cb9501ec8daf9f6e48b34b390a930e4c1e02ffd4951"
   },
   "players": [
    "卜风波",
@@ -2135,7 +2153,9 @@
     "prompt": "比较车七进一与炮五进四。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2004年11月5日 重庆璧山",
+  "round": "第4轮"
  },
  {
   "id": "master-1984",
@@ -2149,7 +2169,10 @@
   ],
   "source": {
    "label": "2003年11月8日 武汉 · 2003年全国象棋个人锦标赛 第11轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=1984"
+   "url": "https://www.xqbase.com/xqbase/?gameid=1984",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "9852883ad801b5604364eeb26695b4559b527d20a8874091c8671efc01fcb7af"
   },
   "players": [
    "黄仕清",
@@ -2583,7 +2606,9 @@
     "prompt": "比较车8平7与车2退3。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2003年11月8日 武汉",
+  "round": "第11轮"
  },
  {
   "id": "master-1131",
@@ -2597,7 +2622,10 @@
   ],
   "source": {
    "label": "2002年11月2日 江西宜春 · 2002年全国象棋个人锦标赛 第1轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=1131"
+   "url": "https://www.xqbase.com/xqbase/?gameid=1131",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "30f0a5c4f540429f0f52e4b4d77f962391b8c5d678c557f9819a86192b1a63ed"
   },
   "players": [
    "宗永生",
@@ -3015,7 +3043,9 @@
     "prompt": "比较炮三进三与车三平四。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2002年11月2日 江西宜春",
+  "round": "第1轮"
  },
  {
   "id": "master-2898",
@@ -3029,7 +3059,10 @@
   ],
   "source": {
    "label": "2004年11月7日 重庆璧山 · 2004年全国象棋个人锦标赛 第5轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=2898"
+   "url": "https://www.xqbase.com/xqbase/?gameid=2898",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "e05547949cf14ed88f63aff8543f34384b457c2f94c4b1cf30bc09e443a48747"
   },
   "players": [
    "苗利明",
@@ -3471,7 +3504,9 @@
     "prompt": "比较马五进三与帅五进一。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2004年11月7日 重庆璧山",
+  "round": "第5轮"
  },
  {
   "id": "master-1639",
@@ -3485,7 +3520,10 @@
   ],
   "source": {
    "label": "2003年11月6日 武汉 · 2003年全国象棋个人锦标赛 第9轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=1639"
+   "url": "https://www.xqbase.com/xqbase/?gameid=1639",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "3c3714211f0653962a94a5dba7035aafe9143b6baccc3233974caa3cbc63a8cf"
   },
   "players": [
    "黄海林",
@@ -3949,7 +3987,9 @@
     "prompt": "比较车8平6与车8进1。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2003年11月6日 武汉",
+  "round": "第9轮"
  },
  {
   "id": "master-1172",
@@ -3963,7 +4003,10 @@
   ],
   "source": {
    "label": "2002年11月7日 江西宜春 · 2002年全国象棋个人锦标赛 第6轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=1172"
+   "url": "https://www.xqbase.com/xqbase/?gameid=1172",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "8469e34e16baf9f8605f7d429b3f5b87607558c2e7cd3b7c3243b0967016f232"
   },
   "players": [
    "谢业枧",
@@ -4441,7 +4484,9 @@
     "prompt": "比较马5进4与车8退1。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2002年11月7日 江西宜春",
+  "round": "第6轮"
  },
  {
   "id": "master-1798",
@@ -4455,7 +4500,10 @@
   ],
   "source": {
    "label": "2003年11月6日 武汉 · 2003年全国象棋个人锦标赛 第9轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=1798"
+   "url": "https://www.xqbase.com/xqbase/?gameid=1798",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "0ac8e961a45eb6919eda9ae27631435073a78344feef325be99342d7b8408115"
   },
   "players": [
    "陆峥嵘",
@@ -4917,7 +4965,9 @@
     "prompt": "比较前车退一与车四退四。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2003年11月6日 武汉",
+  "round": "第9轮"
  },
  {
   "id": "master-2942",
@@ -4931,7 +4981,10 @@
   ],
   "source": {
    "label": "2004年11月2日 重庆璧山 · 2004年全国象棋个人锦标赛 第1轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=2942"
+   "url": "https://www.xqbase.com/xqbase/?gameid=2942",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "5db575bcdf5b024a2d756b13921a802c14ea02f4f9eb68366f250e40cee3b47c"
   },
   "players": [
    "许银川",
@@ -5389,7 +5442,9 @@
     "prompt": "比较车7进3与马2进4。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2004年11月2日 重庆璧山",
+  "round": "第1轮"
  },
  {
   "id": "master-1118",
@@ -5403,7 +5458,10 @@
   ],
   "source": {
    "label": "2002年11月7日 江西宜春 · 2002年全国象棋个人锦标赛 第6轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=1118"
+   "url": "https://www.xqbase.com/xqbase/?gameid=1118",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "7ea08cd12fae2c720393cbc891342d04edc4f750ad8a7de2b50c55fd35af0501"
   },
   "players": [
    "苗永鹏",
@@ -5863,7 +5921,9 @@
     "prompt": "比较车4平2与马7进8。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2002年11月7日 江西宜春",
+  "round": "第6轮"
  },
  {
   "id": "master-1893",
@@ -5877,7 +5937,10 @@
   ],
   "source": {
    "label": "2003年10月30日 武汉 · 2003年全国象棋个人锦标赛 第2轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=1893"
+   "url": "https://www.xqbase.com/xqbase/?gameid=1893",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "509a732115d2c475c677f5257dae7047edee179bed305becedd0b0fb5c792828"
   },
   "players": [
    "谢靖",
@@ -6297,7 +6360,9 @@
     "prompt": "比较车7进1与卒1进1。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2003年10月30日 武汉",
+  "round": "第2轮"
  },
  {
   "id": "master-1208",
@@ -6311,7 +6376,10 @@
   ],
   "source": {
    "label": "2002年11月10日 江西宜春 · 2002年全国象棋个人锦标赛 第9轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=1208"
+   "url": "https://www.xqbase.com/xqbase/?gameid=1208",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "aa54162b3782c72b0d606a529ecbcde0a216481a16faeede6df11c7138688480"
   },
   "players": [
    "柯善林",
@@ -6805,7 +6873,9 @@
     "prompt": "比较马八进九与车一平六。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2002年11月10日 江西宜春",
+  "round": "第9轮"
  },
  {
   "id": "master-3807",
@@ -6819,7 +6889,10 @@
   ],
   "source": {
    "label": "2004年4月10日 成都 · 2004年全国象棋团体锦标赛 第1轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=3807"
+   "url": "https://www.xqbase.com/xqbase/?gameid=3807",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "d88019d32d7003701e9360b2f536e4b11dde2dd3508406e4d7e6a4248d4285b1"
   },
   "players": [
    "牛保明",
@@ -7221,7 +7294,9 @@
     "prompt": "比较炮5进3与车3退1。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2004年4月10日 成都",
+  "round": "第1轮"
  },
  {
   "id": "master-1755",
@@ -7235,7 +7310,10 @@
   ],
   "source": {
    "label": "2003年10月29日 武汉 · 2003年全国象棋个人锦标赛 第1轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=1755"
+   "url": "https://www.xqbase.com/xqbase/?gameid=1755",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "788fbd9106a0570082c3b7af8174e3bdc0a6946718695a6541e74363f527cac6"
   },
   "players": [
    "罗忠才",
@@ -7655,7 +7733,9 @@
     "prompt": "比较车八平六与相五退七。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2003年10月29日 武汉",
+  "round": "第1轮"
  },
  {
   "id": "master-1165",
@@ -7669,7 +7749,10 @@
   ],
   "source": {
    "label": "2002年11月12日 江西宜春 · 2002年全国象棋个人锦标赛 第11轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=1165"
+   "url": "https://www.xqbase.com/xqbase/?gameid=1165",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "3a85a51aae9e91ba4949dc1d1c0ae760171dc51e0938b08f7769b5d85a35124b"
   },
   "players": [
    "蒋川",
@@ -8223,7 +8306,9 @@
     "prompt": "比较车3进4与炮4平2。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2002年11月12日 江西宜春",
+  "round": "第11轮"
  },
  {
   "id": "master-3657",
@@ -8237,7 +8322,10 @@
   ],
   "source": {
    "label": "2004年4月10日 成都 · 2004年全国象棋团体锦标赛 第1轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=3657"
+   "url": "https://www.xqbase.com/xqbase/?gameid=3657",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "f8dcb874f4a28947e1fc7e9ab666576e67b1a56c576d2e00bdec2848940774b2"
   },
   "players": [
    "赵力",
@@ -8767,7 +8855,9 @@
     "prompt": "比较马二进三与马三退四。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2004年4月10日 成都",
+  "round": "第1轮"
  },
  {
   "id": "master-1631",
@@ -8781,7 +8871,10 @@
   ],
   "source": {
    "label": "2003年11月8日 武汉 · 2003年全国象棋个人锦标赛 第11轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=1631"
+   "url": "https://www.xqbase.com/xqbase/?gameid=1631",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "55a0ee93eb64a8a17e999c31161cd67af9b4d35d088c934141392b1403bb8fcc"
   },
   "players": [
    "陈幸琳",
@@ -9175,7 +9268,9 @@
     "prompt": "比较车5进2与炮1平5。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2003年11月8日 武汉",
+  "round": "第11轮"
  },
  {
   "id": "master-1278",
@@ -9189,7 +9284,10 @@
   ],
   "source": {
    "label": "2002年11月11日 江西宜春 · 2002年全国象棋个人锦标赛 第10轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=1278"
+   "url": "https://www.xqbase.com/xqbase/?gameid=1278",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "d3baab3e8457d420996ff962848f0bea4b989ce5c9f6d920d69d6bcd32bfe614"
   },
   "players": [
    "黎德志",
@@ -9803,7 +9901,9 @@
     "prompt": "比较车四进二与车四进四。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2002年11月11日 江西宜春",
+  "round": "第10轮"
  },
  {
   "id": "master-3000",
@@ -9817,7 +9917,10 @@
   ],
   "source": {
    "label": "2004年11月10日 重庆璧山 · 2004年全国象棋个人锦标赛 第9轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=3000"
+   "url": "https://www.xqbase.com/xqbase/?gameid=3000",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "df52dc180b5762fc3cc980806382e018d4cc5ceb7f3febb5a71a55251a27b7dc"
   },
   "players": [
    "景学义",
@@ -10483,7 +10586,9 @@
     "prompt": "比较车八平四与车八平三。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2004年11月10日 重庆璧山",
+  "round": "第9轮"
  },
  {
   "id": "master-1652",
@@ -10497,7 +10602,10 @@
   ],
   "source": {
    "label": "2003年10月29日 武汉 · 2003年全国象棋个人锦标赛 第1轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=1652"
+   "url": "https://www.xqbase.com/xqbase/?gameid=1652",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "df46f64612d1d26d61b08c2794ff7c6f68171a264942c82fd00d88e982f51883"
   },
   "players": [
    "王幸林",
@@ -10881,7 +10989,9 @@
     "prompt": "比较车6进9与炮7平5。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2003年10月29日 武汉",
+  "round": "第1轮"
  },
  {
   "id": "master-2937",
@@ -10895,7 +11005,10 @@
   ],
   "source": {
    "label": "2004年11月2日 重庆璧山 · 2004年全国象棋个人锦标赛 第1轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=2937"
+   "url": "https://www.xqbase.com/xqbase/?gameid=2937",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "4a2227133d765da43c536d534715184216e0563b38cfaeeb28c438e82cbb2bf8"
   },
   "players": [
    "陶汉明",
@@ -11579,7 +11692,9 @@
     "prompt": "比较车3退2与炮9平7。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2004年11月2日 重庆璧山",
+  "round": "第1轮"
  },
  {
   "id": "master-1247",
@@ -11593,7 +11708,10 @@
   ],
   "source": {
    "label": "2002年11月2日 江西宜春 · 2002年全国象棋个人锦标赛 第1轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=1247"
+   "url": "https://www.xqbase.com/xqbase/?gameid=1247",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "eeb12f096424bfa64320d2dd305b085fa2741f57270eb70fd1204628acdb0b41"
   },
   "players": [
    "汤卓光",
@@ -12271,7 +12389,9 @@
     "prompt": "比较车三平七与炮六进四。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2002年11月2日 江西宜春",
+  "round": "第1轮"
  },
  {
   "id": "master-1993",
@@ -12285,7 +12405,10 @@
   ],
   "source": {
    "label": "2003年11月3日 武汉 · 2003年全国象棋个人锦标赛 第6轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=1993"
+   "url": "https://www.xqbase.com/xqbase/?gameid=1993",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "33f3620c77d45fb2f3818d21c883b9b6e5171bae46b7d0fc1a62bd64a7924dab"
   },
   "players": [
    "赵鑫鑫",
@@ -12733,7 +12856,9 @@
     "prompt": "比较炮5进3与马5进4。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2003年11月3日 武汉",
+  "round": "第6轮"
  },
  {
   "id": "master-3652",
@@ -12747,7 +12872,10 @@
   ],
   "source": {
    "label": "2004年4月10日 成都 · 2004年全国象棋团体锦标赛 第1轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=3652"
+   "url": "https://www.xqbase.com/xqbase/?gameid=3652",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "dcebfdfb85ba19e0b416e8d7d5a3a48113fba031ef8fb19e1d784638b9536e77"
   },
   "players": [
    "姚兴宏",
@@ -13429,7 +13557,9 @@
     "prompt": "比较车八平六与车八进二。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2004年4月10日 成都",
+  "round": "第1轮"
  },
  {
   "id": "master-3472",
@@ -13443,7 +13573,10 @@
   ],
   "source": {
    "label": "2004年12月1日 唐山 · 2004年全国象棋甲级联赛 第20轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=3472"
+   "url": "https://www.xqbase.com/xqbase/?gameid=3472",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "62ed78c0f36df7c121076783b99e8f4a8f57eb2745bc441c9d07e4c83a388747"
   },
   "players": [
    "景学义",
@@ -14027,7 +14160,9 @@
     "prompt": "比较车7进1与马3退2。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2004年12月1日 唐山",
+  "round": "第20轮"
  },
  {
   "id": "master-2259",
@@ -14041,7 +14176,10 @@
   ],
   "source": {
    "label": "2003年11月26日 上海 · 2003年全国象棋甲级联赛 第10轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=2259"
+   "url": "https://www.xqbase.com/xqbase/?gameid=2259",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "18a49b9d2a206f2750ee5917fabb19f38d4815aaf4f6d1ada5636612839c1726"
   },
   "players": [
    "万春林",
@@ -14471,7 +14609,9 @@
     "prompt": "比较后炮平4与马2进4。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2003年11月26日 上海",
+  "round": "第10轮"
  },
  {
   "id": "master-3103",
@@ -14485,7 +14625,10 @@
   ],
   "source": {
    "label": "2004年6月30日 广州 · 2004年全国象棋甲级联赛 第7轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=3103"
+   "url": "https://www.xqbase.com/xqbase/?gameid=3103",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "907f601e4937b35c60de2ea3a81d281e7d8de703f5bd5086592c302bd27476e2"
   },
   "players": [
    "黄海林",
@@ -14927,7 +15070,9 @@
     "prompt": "比较车八进二与炮五平六。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2004年6月30日 广州",
+  "round": "第7轮"
  },
  {
   "id": "master-2007",
@@ -14941,7 +15086,10 @@
   ],
   "source": {
    "label": "2003年9月10日 北京 · 2003年全国象棋甲级联赛 第4轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=2007"
+   "url": "https://www.xqbase.com/xqbase/?gameid=2007",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "feb7b7a4caf1a43febf6569a634b8b0940ec47b0e2a850bf35b05995d43c1af3"
   },
   "players": [
    "张强",
@@ -15413,7 +15561,9 @@
     "prompt": "比较车8进7与车5退1。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2003年9月10日 北京",
+  "round": "第4轮"
  },
  {
   "id": "master-3425",
@@ -15427,7 +15577,10 @@
   ],
   "source": {
    "label": "2004年6月9日 长春 · 2004年全国象棋甲级联赛 第4轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=3425"
+   "url": "https://www.xqbase.com/xqbase/?gameid=3425",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "e0850cea1cf051cd01b753b9d4064723f2c0f897ef7be011610c87d84f880b0d"
   },
   "players": [
    "洪智",
@@ -15883,7 +16036,9 @@
     "prompt": "比较炮八平六与炮八进二。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2004年6月9日 长春",
+  "round": "第4轮"
  },
  {
   "id": "master-2209",
@@ -15897,7 +16052,10 @@
   ],
   "source": {
    "label": "2003年11月12日 上海 · 2003年全国象棋甲级联赛 第8轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=2209"
+   "url": "https://www.xqbase.com/xqbase/?gameid=2209",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "6db968f4004b122d3881eeaa38bdd5ad83a73e3b72202a1b300da0f1fbf148e7"
   },
   "players": [
    "赵剑",
@@ -16385,7 +16543,9 @@
     "prompt": "比较车4进8与车4进3。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2003年11月12日 上海",
+  "round": "第8轮"
  },
  {
   "id": "master-3274",
@@ -16399,7 +16559,10 @@
   ],
   "source": {
    "label": "2004年9月22日 南京 · 2004年全国象棋甲级联赛 第16轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=3274"
+   "url": "https://www.xqbase.com/xqbase/?gameid=3274",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "818ae35e0dadd4285d5ba7722621e7276d11b774cddf95a3152594eafab993e7"
   },
   "players": [
    "徐天红",
@@ -16843,7 +17006,9 @@
     "prompt": "比较车8平7与炮7平2。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2004年9月22日 南京",
+  "round": "第16轮"
  },
  {
   "id": "master-2193",
@@ -16857,7 +17022,10 @@
   ],
   "source": {
    "label": "2003年9月17日 上海 · 2003年全国象棋甲级联赛 第5轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=2193"
+   "url": "https://www.xqbase.com/xqbase/?gameid=2193",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "e1bee9ac8be66ed52bc73a43480b38583f8f57778279cde0aa49195d2a0de8df"
   },
   "players": [
    "陈寒峰",
@@ -17305,7 +17473,9 @@
     "prompt": "比较前车平五与后车平二。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2003年9月17日 上海",
+  "round": "第5轮"
  },
  {
   "id": "master-3232",
@@ -17319,7 +17489,10 @@
   ],
   "source": {
    "label": "2004年9月8日 广州 · 2004年全国象棋甲级联赛 第14轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=3232"
+   "url": "https://www.xqbase.com/xqbase/?gameid=3232",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "f01022046b7f3b5c35e4ce0646853684bac83e1391eb9423cc4b44e4e05ec86f"
   },
   "players": [
    "焦明理",
@@ -17833,7 +18006,9 @@
     "prompt": "比较炮7进3与马5进6。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2004年9月8日 广州",
+  "round": "第14轮"
  },
  {
   "id": "master-2316",
@@ -17847,7 +18022,10 @@
   ],
   "source": {
    "label": "2003年8月27日 上海 · 2003年全国象棋甲级联赛 第2轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=2316"
+   "url": "https://www.xqbase.com/xqbase/?gameid=2316",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "c3692ecf73d064d1886b27054e149cfd9b1f6f912b89c228915871cde4b4c4b7"
   },
   "players": [
    "宇兵",
@@ -18267,7 +18445,9 @@
     "prompt": "比较炮1进5与炮1进3。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2003年8月27日 上海",
+  "round": "第2轮"
  },
  {
   "id": "master-3401",
@@ -18281,7 +18461,10 @@
   ],
   "source": {
    "label": "2004年9月1日 唐山 · 2004年全国象棋甲级联赛 第13轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=3401"
+   "url": "https://www.xqbase.com/xqbase/?gameid=3401",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "b6dcabd542c9db1489d718d39f98be5853f9927a049f30d751a4877ad82139c7"
   },
   "players": [
    "李望祥",
@@ -18697,7 +18880,9 @@
     "prompt": "比较车8进7与炮7平8。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2004年9月1日 唐山",
+  "round": "第13轮"
  },
  {
   "id": "master-2117",
@@ -18711,7 +18896,10 @@
   ],
   "source": {
    "label": "2003年8月27日 北京 · 2003年全国象棋甲级联赛 第2轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=2117"
+   "url": "https://www.xqbase.com/xqbase/?gameid=2117",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "25bbfa7077a9954c83baeb88aa61633b6170bbfdfc618c4aeac5f41bc2b9fd0c"
   },
   "players": [
    "蒋川",
@@ -19265,7 +19453,9 @@
     "prompt": "比较炮九进四与炮九退二。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2003年8月27日 北京",
+  "round": "第2轮"
  },
  {
   "id": "master-3489",
@@ -19279,7 +19469,10 @@
   ],
   "source": {
    "label": "2004年7月7日 唐山 · 2004年全国象棋甲级联赛 第8轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=3489"
+   "url": "https://www.xqbase.com/xqbase/?gameid=3489",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "834bc1ecef385b4a16fd23bb0df7ac9e35eb31bc772d5135a5765996a52f4626"
   },
   "players": [
    "梁军",
@@ -19665,7 +19858,9 @@
     "prompt": "比较车7退1与卒9平8。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2004年7月7日 唐山",
+  "round": "第8轮"
  },
  {
   "id": "master-2174",
@@ -19679,7 +19874,10 @@
   ],
   "source": {
    "label": "2003年9月3日 昆明 · 2003年全国象棋甲级联赛 第3轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=2174"
+   "url": "https://www.xqbase.com/xqbase/?gameid=2174",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "b74f59ed7b707f7805ae5f952a1a4eab2adebe00df297fff5a8969ec130ad408"
   },
   "players": [
    "柳大华",
@@ -20273,7 +20471,9 @@
     "prompt": "比较车7进2与马3退4。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2003年9月3日 昆明",
+  "round": "第3轮"
  },
  {
   "id": "master-3097",
@@ -20287,7 +20487,10 @@
   ],
   "source": {
    "label": "2004年6月30日 石家庄 · 2004年全国象棋甲级联赛 第7轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=3097"
+   "url": "https://www.xqbase.com/xqbase/?gameid=3097",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "dd12b9f0bcf4b5dc321f14f9ded8aa58161fe68ebd7739f031048e01d294ec7e"
   },
   "players": [
    "刘殿中",
@@ -20823,7 +21026,9 @@
     "prompt": "比较车一平三与兵三进一。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2004年6月30日 石家庄",
+  "round": "第7轮"
  },
  {
   "id": "master-2182",
@@ -20837,7 +21042,10 @@
   ],
   "source": {
    "label": "2003年12月21日 石家庄 · 2003年全国象棋甲级联赛 第12轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=2182"
+   "url": "https://www.xqbase.com/xqbase/?gameid=2182",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "d68fa1c76357b2697bec46b1f17ddf91fbc3b72f657221b1bc01c44c8ad90415"
   },
   "players": [
    "苗利明",
@@ -21339,7 +21547,9 @@
     "prompt": "比较车7进5与车7退1。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2003年12月21日 石家庄",
+  "round": "第12轮"
  },
  {
   "id": "master-3338",
@@ -21353,7 +21563,10 @@
   ],
   "source": {
    "label": "2004年6月2日 南京 · 2004年全国象棋甲级联赛 第3轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=3338"
+   "url": "https://www.xqbase.com/xqbase/?gameid=3338",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "85ddef7ffdbbc48b1c3e6a77db495dc6205f9cea1828ba527d85fe4bc5ca60e7"
   },
   "players": [
    "王斌",
@@ -21891,7 +22104,9 @@
     "prompt": "比较车2进7与车2进4。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2004年6月2日 南京",
+  "round": "第3轮"
  },
  {
   "id": "master-2266",
@@ -21905,7 +22120,10 @@
   ],
   "source": {
    "label": "2003年12月3日 广州 · 2003年全国象棋甲级联赛 第11轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=2266"
+   "url": "https://www.xqbase.com/xqbase/?gameid=2266",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "fc1372a3dda32091996d5eb0a207abe3764af191437d46eadb80a613cf3a327f"
   },
   "players": [
    "汪洋",
@@ -22567,7 +22785,9 @@
     "prompt": "比较车七进三与车七平九。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2003年12月3日 广州",
+  "round": "第11轮"
  },
  {
   "id": "master-3362",
@@ -22581,7 +22801,10 @@
   ],
   "source": {
    "label": "2004年9月1日 兰州 · 2004年全国象棋甲级联赛 第13轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=3362"
+   "url": "https://www.xqbase.com/xqbase/?gameid=3362",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "3b1cbc07efe031e50a1051964b81997b47e74e9af7487f79534c47868ec96d0d"
   },
   "players": [
    "赵鑫鑫",
@@ -23067,7 +23290,9 @@
     "prompt": "比较车三进一与车三平二。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2004年9月1日 兰州",
+  "round": "第13轮"
  },
  {
   "id": "master-3519",
@@ -23081,7 +23306,10 @@
   ],
   "source": {
    "label": "2004年12月8日 武汉 · 2004年全国象棋甲级联赛 第21轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=3519"
+   "url": "https://www.xqbase.com/xqbase/?gameid=3519",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "8fb63dba3055ef6104c3e9941fa92efd68bc1cc42041d7c02eeacdfc4b3007bf"
   },
   "players": [
    "李雪松",
@@ -23639,7 +23867,9 @@
     "prompt": "比较炮2平7与卒1进1。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2004年12月8日 武汉",
+  "round": "第21轮"
  },
  {
   "id": "master-2006",
@@ -23653,7 +23883,10 @@
   ],
   "source": {
    "label": "2003年9月10日 北京 · 2003年全国象棋甲级联赛 第4轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=2006"
+   "url": "https://www.xqbase.com/xqbase/?gameid=2006",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "4f7704b81a370920cf9ffa9849a26c8ef5339624175e904ff038fb5b736daa97"
   },
   "players": [
    "权德利",
@@ -24275,7 +24508,9 @@
     "prompt": "比较车四进二与车二退二。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2003年9月10日 北京",
+  "round": "第4轮"
  },
  {
   "id": "master-2098",
@@ -24289,7 +24524,10 @@
   ],
   "source": {
    "label": "2003年9月17日 长春 · 2003年全国象棋甲级联赛 第5轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=2098"
+   "url": "https://www.xqbase.com/xqbase/?gameid=2098",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "594d0f6f480cfef458dad32a397449dc36a662a450bacaaa402df863264210df"
   },
   "players": [
    "孙勇征",
@@ -24805,7 +25043,9 @@
     "prompt": "比较马2进3与马6退7。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2003年9月17日 长春",
+  "round": "第5轮"
  },
  {
   "id": "master-3414",
@@ -24819,7 +25059,10 @@
   ],
   "source": {
    "label": "2004年6月2日 南京 · 2004年全国象棋甲级联赛 第3轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=3414"
+   "url": "https://www.xqbase.com/xqbase/?gameid=3414",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "cb65e0879a5b786880ea789cd52ccfbd6ecdb82a3f711e2a77f48bbea8117d8a"
   },
   "players": [
    "廖二平",
@@ -25643,7 +25886,9 @@
     "prompt": "比较炮4平9与车8平4。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2004年6月2日 南京",
+  "round": "第3轮"
  },
  {
   "id": "master-2065",
@@ -25657,7 +25902,10 @@
   ],
   "source": {
    "label": "2003年8月27日 唐山 · 2003年全国象棋甲级联赛 第2轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=2065"
+   "url": "https://www.xqbase.com/xqbase/?gameid=2065",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "71b55b7842718f13249f7741ed8929471519ea5b470689d20d63ec53c0373688"
   },
   "players": [
    "洪智",
@@ -26073,7 +26321,9 @@
     "prompt": "比较炮5进5与车8进6。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2003年8月27日 唐山",
+  "round": "第2轮"
  },
  {
   "id": "master-3387",
@@ -26087,7 +26337,10 @@
   ],
   "source": {
    "label": "2004年9月15日 沈阳 · 2004年全国象棋甲级联赛 第15轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=3387"
+   "url": "https://www.xqbase.com/xqbase/?gameid=3387",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "638872f81ab2661866528730ff75d5e6c465825a4d8852678cfcd1766e97a2ff"
   },
   "players": [
    "吕钦",
@@ -26593,7 +26846,9 @@
     "prompt": "比较马三进四与车八进九。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2004年9月15日 沈阳",
+  "round": "第15轮"
  },
  {
   "id": "master-2248",
@@ -26607,7 +26862,10 @@
   ],
   "source": {
    "label": "2003年9月24日 四川七曲 · 2003年全国象棋甲级联赛 第6轮 赛事棋谱记录",
-   "url": "https://www.xqbase.com/xqbase/?gameid=2248"
+   "url": "https://www.xqbase.com/xqbase/?gameid=2248",
+   "role": "赛事着法记录",
+   "verification": "全谱逐着对照原记录，以规则库重放",
+   "scoreSha256": "44faf36f27acadf75825108b78cf36eec5e6e5dd2a3690fa07c54beeee22256c"
   },
   "players": [
    "汤卓光",
@@ -27067,6 +27325,8 @@
     "prompt": "比较兵七进一与炮六进一。先算对手最直接的反击，再翻开两条路线。",
     "source": "实战与深度9引擎候选对照"
    }
-  ]
+  ],
+  "date": "2003年9月24日 四川七曲",
+  "round": "第6轮"
  }
 ]

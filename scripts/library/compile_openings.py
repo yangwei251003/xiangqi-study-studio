@@ -94,5 +94,7 @@ def development(moves):
         if p[0].lower() in 'rnc': moved.add(p)
     return sum(p.isupper() for p,_ in moved),sum(p.islower() for p,_ in moved)
 if __name__=='__main__':
-    out=chapters(sources());package('openings.json',out);print([(o['title'],o['startPly'],len(o['lines'])) for o in out])
-
+    seeds=Path(__file__).with_name('opening-seeds.json')
+    out=json.loads(seeds.read_text('utf8')) if seeds.exists() else chapters(sources())
+    package('openings.json',out)
+    print('opening seeds',len(out))
