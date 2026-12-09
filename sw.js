@@ -19,7 +19,7 @@ self.addEventListener("fetch", (event) => {
       const cache = await caches.open(CACHE);
       let response;
       if (/\/assets\/.+-[\w-]{8}\.\w+$/.test(url.pathname) || url.pathname.includes("/engine/pikafish-v1/")) {
-        response = await cache.match(req);
+        if (req.cache !== "reload") response = await cache.match(req);
       }
       try {
         if (!response) {

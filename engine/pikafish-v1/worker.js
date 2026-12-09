@@ -14,17 +14,58 @@ async function fetchNet(url) {
   const size = 50706378, chunkSize = 4 * 1024 * 1024;
   const expected = '7d13d73569a9b571ba0eb20cf1596247bc2a42738967e61afef6482b231e900e';
   const data = new Uint8Array(size);
-  let next = 0, loaded = 0;
-  async function fetchParts() {
-    while (next * chunkSize < size) {
-      const i = next++;
-      const response = await fetch(new URL('part-' + i + '.bin', url));
-      if (!response.ok) throw Error('网络分片载入失败 ' + response.status);
-      const bytes = new Uint8Array(await response.arrayBuffer());
-      if (bytes.length !== Math.min(chunkSize, size - i * chunkSize)) throw Error('网络分片长度异常');
-      data.set(bytes, i * chunkSize); loaded += bytes.length;
-      self.postMessage({type:'net-progress',loaded,total:size});
+  const mirror = 'https://raw.githubusercontent.com/yangwei251003/xiangqi-study-studio/08e0c80a9d0bc92ccc385940f11f9c21869210fe/public/engine/pikafish-v1/weights/';
+  const received = new Array(Math.ceil(size / chunkSize)).fill(0);
+  let next = 0, lastReport = 0;
+  function report(force = false) {
+    const now = performance.now();
+    if (force || now - lastReport >= 500) {
+      lastReport = now;
+      self.postMessage({type:'net-progress', loaded:received.reduce((sum, n) => sum + n, 0), total:size});
     }
+  }
+  async function fetchPart(i) {
+    const name = 'part-' + i + '.bin', primary = new URL(name,url);
+    const length = Math.min(chunkSize,size-i*chunkSize);
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const controller = new AbortController();
+      let timer;
+      const watch = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => controller.abort(), 28000);
+      };
+      try {
+        watch();
+        const target = attempt === 1 ? new URL(name,mirror) : primary;
+        const response = await fetch(target, {signal:controller.signal, cache:attempt === 2 ? 'reload' : 'default', credentials:'omit'});
+        if (!response.ok || !response.body) throw Error('分片响应异常 ' + response.status);
+        const reader = response.body.getReader();
+        let filled = 0;
+        for (;;) {
+          const {done,value} = await reader.read();
+          if (done) break;
+          watch();
+          if (filled + value.length > length) throw Error('分片超出预期长度');
+          data.set(value,i*chunkSize+filled); filled += value.length;
+          received[i] = filled; report();
+        }
+        if (filled !== length) throw Error('分片下载不完整');
+        if (attempt === 1 && self.caches) {
+          try {
+            const cache = await caches.open('yiyan-studio-v1');
+            await cache.put(primary,new Response(data.slice(i*chunkSize,i*chunkSize+length),{headers:{'Content-Type':'application/octet-stream'}}));
+          } catch { /* A full local cache must not prevent play. */ }
+        }
+        report(true);return;
+      } catch(error) {
+        controller.abort();received[i] = 0;
+        if (attempt === 2) throw error;
+        report(true);
+      } finally { clearTimeout(timer); }
+    }
+  }
+  async function fetchParts() {
+    while (next < received.length) await fetchPart(next++);
   }
   await Promise.all([fetchParts(),fetchParts(),fetchParts()]);
   const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)), b=>b.toString(16).padStart(2,'0')).join('');
