@@ -1284,3 +1284,10 @@ select:focus-visible {
 }
 .board-callout[data-kind=check] {background: #973d32; border-color: #efb19a}
 .board-callout[data-kind=mate] {color: #412e18; background: linear-gradient(110deg,#edc47b,#ffe9a9,#e7b66a); border-color: #ffe4ac}
+
+@media (max-width: 420px) {
+  .boardbrand > span,
+  .boardbrand > i,
+  .boardtools button span { display: none; }
+  .boardtools button { min-width: 36px; min-height: 30px; justify-content: center; }
+}
