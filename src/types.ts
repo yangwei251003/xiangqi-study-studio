@@ -23,6 +23,7 @@ export interface Study {
   fen?: string;
   startPly?: number;
   lines: Line[];
+  evidence?: { condition?: string; root?: { depth: number; moves: string[] } };
   players?: string[];
   result?: string;
   event?: string;

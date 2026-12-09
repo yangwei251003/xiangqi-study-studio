@@ -1,5 +1,6 @@
 import type { Study } from "./types";
 import { featured } from "./featured";
+import { notation, positionExplanation } from "./chess";
 import { read, save } from "./storage";
 export const catalog: Study[] = [featured];
 export const labels: Record<string, string> = {
@@ -32,8 +33,31 @@ export async function loadLibrary() {
         s.title &&
         s.lines?.[0]?.moves &&
         !catalog.some((g) => g.id === s.id)
-      )
+      ) {
+        const pv = s.evidence?.root;
+        if (
+          s.fen &&
+          pv?.moves.length &&
+          pv.moves[0] !== s.lines[0].moves[0] &&
+          (s.kind === "tactic" || s.kind === "strategy")
+        ) {
+          s.lines.push({
+            name: "另算 · " + notation(s.fen, pv.moves[0]),
+            moves: [...pv.moves],
+            intro:
+              "实战采用另一着。此线为 Fairy-Stockfish 深度 " +
+              pv.depth +
+              " 的独立对照，可与实战的攻守次序逐着比较。",
+            notes: [positionExplanation(s.fen, pv.moves[0], pv.moves)],
+            source: {
+              label: "Fairy-Stockfish · 深度 " + pv.depth,
+              role: "计算对照",
+              url: "https://github.com/fairy-stockfish/Fairy-Stockfish",
+            },
+          });
+        }
         catalog.push(s);
+      }
     }
   }
   for (const s of read<Study[]>("imports", []))
