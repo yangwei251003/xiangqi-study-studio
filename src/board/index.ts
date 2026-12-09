@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { createSound } from './sound'
-import { contact, pose, type MoveBeat } from './motion'
+import { pose, type MoveBeat } from './motion'
+import { paintRecommendation, impactWaves } from './feedback'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { BoardState, BoardSettings, BoardView } from '../types'
@@ -27,6 +28,7 @@ type Stone = {
   group: T.Group
   body: T.Mesh
   face: T.Mesh
+  shadow: T.Mesh
 }
 type Flight = {
   stone: Stone
@@ -345,7 +347,7 @@ function createScene(
     shadow.position.z = 0.045
     body.castShadow = true
     body.receiveShadow = true
-    const stone = { code, square, group, body, face }
+    const stone = { code, square, group, body, face, shadow }
     group.userData.stone = stone
     return stone
   }
@@ -408,7 +410,44 @@ function createScene(
       guides.add(obj)
     }
   }
+  let arrow: T.Mesh<T.PlaneGeometry, T.MeshBasicMaterial> | undefined
+  let lastArrow: string | undefined
+  function showRecommendation(move?: string) {
+    if (move === lastArrow) return
+    lastArrow = move
+    if (!move) {
+      if (arrow) arrow.visible = false
+      return
+    }
+    if (!arrow) {
+      const art = makeCanvas(960, Math.round((960 * H) / W))
+      const mat = keepM(
+        new T.MeshBasicMaterial({
+          map: keepT(texture(art)),
+          transparent: true,
+          depthTest: false,
+          depthWrite: false,
+        }),
+      )
+      arrow = new T.Mesh(keepG(new T.PlaneGeometry(W, H)), mat)
+      arrow.rotation.x = -Math.PI / 2
+      arrow.position.y = Y + 0.255
+      arrow.renderOrder = 5
+      world.add(arrow)
+    }
+    const map = arrow.material.map!,
+      art = map.image as HTMLCanvasElement,
+      ctx = art.getContext('2d')!
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.clearRect(0, 0, art.width, art.height)
+    ctx.translate(art.width / 2, art.height / 2)
+    ctx.scale(art.width / W, art.height / H)
+    paintRecommendation(ctx, move)
+    map.needsUpdate = true
+    arrow.visible = true
+  }
   function redrawGuides() {
+    showRecommendation(state.recommended)
     guides.clear()
     pulseRing = undefined
     keyArc = undefined
@@ -422,12 +461,8 @@ function createScene(
     }
     if (settings.guides)
       for (const value of state.annotated ?? []) {
-        const [a, b] = lastSquares(value)
-        if (a) mark(a, '#497e93')
-        if (a && b) {
-          path(a, b, '#497e93')
-          mark(b, '#497e93')
-        }
+        const b = value.slice(2)
+        if (b !== state.recommended?.slice(2)) mark(b, '#649399')
       }
     if (state.selected) mark(state.selected, '#068c6a')
     for (const t of state.targets ?? []) mark(t, '#12835f', !stones.has(t))
@@ -478,13 +513,32 @@ function createScene(
   halo.rotation.x = -Math.PI / 2
   halo.visible = false
   world.add(halo)
+  const shadowInFlight = new T.Mesh(shadeGeom, keepM(shadeMat.clone()))
+  shadowInFlight.rotation.x = -Math.PI / 2
+  shadowInFlight.visible = false
+  world.add(shadowInFlight)
+  const echoMat = keepM(haloMat.clone())
+  echoMat.color.set('#c4572f')
+  const echo = new T.Mesh(halo.geometry, echoMat)
+  echo.rotation.x = -Math.PI / 2
+  const rays = new T.Group(),
+    sparkMat = keepM(haloMat.clone())
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4 + 0.16,
+      ray = new T.Mesh(barGeom, sparkMat)
+    ray.rotation.x = -Math.PI / 2
+    ray.rotation.z = -a
+    rays.add(ray)
+  }
+  echo.visible = rays.visible = false
+  world.add(echo, rays)
   function land() {
     if (!activeBeat || landed) return
     landed = true
     host.dataset.phase = 'impact'
     pulseStart = performance.now()
     sound.play(state.marker, Boolean(activeBeat.victim))
-    badge.impact(state, settings.reduced)
+    badge.impact(state, settings.reduced, activeBeat.victim)
     effectRunning = Boolean(state.marker)
     redrawGuides()
     activeBeat.onLand()
@@ -563,11 +617,14 @@ function createScene(
       } else {
         m.stone.group.position.copy(m.to)
         m.stone.group.scale.setScalar(1)
+        m.stone.group.rotation.set(0, 0, 0)
+        m.stone.shadow.visible = true
       }
     }
     motions.length = 0
     activeBeat = undefined
-    halo.visible = false
+    halo.visible = echo.visible = rays.visible = shadowInFlight.visible = false
+    badge.set(state)
     host.dataset.phase = 'idle'
     for (const value of stones.values())
       value.group.position.copy(point(value.square))
@@ -603,7 +660,10 @@ function createScene(
         flightKind = 'chapter'
       }
       if (next.transition !== 'move' && activeBeat) settle()
-      badge.set(activeBeat && !landed ? undefined : next)
+      badge.set(
+        activeBeat && !landed ? undefined : next,
+        landed ? activeBeat?.victim : undefined,
+      )
       redrawGuides()
       return
     }
@@ -689,6 +749,7 @@ function createScene(
       if (!animated) {
         land()
         activeBeat = undefined
+        badge.set(next)
         host.dataset.phase = 'idle'
       }
     }
@@ -776,30 +837,69 @@ function createScene(
               .normalize()
             m.stone.group.position
               .copy(m.from)
-              .addScaledVector(direction, 0.47 * fade)
-            m.stone.group.position.y += 0.12 * Math.sin(Math.PI * fade)
+              .addScaledVector(direction, 0.78 * phase.kick)
+            m.stone.group.position.x -= direction.z * 0.3 * phase.kick
+            m.stone.group.position.z += direction.x * 0.3 * phase.kick
+            m.stone.group.position.y += 0.21 * Math.sin(Math.PI * phase.kick)
+            m.stone.group.rotation.z = 0.32 * phase.kick
           }
           m.stone.group.scale.setScalar(1 - 0.4 * fade)
         } else {
           m.stone.group.position.lerpVectors(m.from, m.to, ease)
           m.stone.group.position.y +=
             phase?.lift ?? Math.sin(Math.PI * time) * 0.07
-          if (phase)
-            m.stone.group.scale.set(
-              1 + phase.squash,
-              1 - phase.squash,
-              1 + phase.squash,
+          if (phase) {
+            const group = m.stone.group,
+              span = m.from.distanceTo(m.to) || 1
+            m.stone.shadow.visible = false
+            shadowInFlight.visible = true
+            shadowInFlight.position.set(
+              group.position.x + 0.04 + phase.lift * 0.12,
+              Y - 0.012,
+              group.position.z + 0.045 + phase.lift * 0.16,
             )
+            shadowInFlight.scale.setScalar(1 + phase.lift * 0.14)
+            shadowInFlight.material.opacity = 1 - phase.lift * 0.19
+            // Keep the arc readable from directly overhead, where real height projects into depth.
+            group.position.x +=
+              camera.matrixWorld.elements[4] * phase.lift * 0.3
+            group.position.z +=
+              camera.matrixWorld.elements[6] * phase.lift * 0.3
+            group.scale.set(
+              phase.scale * (1 + phase.squash),
+              phase.scale * (1 - phase.squash),
+              phase.scale * (1 + phase.squash),
+            )
+            group.rotation.x = (-(m.to.z - m.from.z) / span) * phase.tilt
+            group.rotation.z = ((m.to.x - m.from.x) / span) * phase.tilt
+          }
           if (m.entering) m.stone.group.scale.setScalar(0.15 + 0.85 * ease)
         }
       }
-      if (activeBeat && phase && time >= contact) {
+      if (activeBeat && phase && time >= activeBeat.contact) {
         land()
         halo.visible = true
         halo.position.copy(point(activeBeat.to))
         halo.position.y = 0.047
-        halo.scale.setScalar(1 + phase.after * (activeBeat.victim ? 1.1 : 0.62))
-        haloMat.opacity = (1 - phase.after) * 0.92
+        const waves = impactWaves(phase.after, Boolean(activeBeat.victim))
+        halo.scale.setScalar(waves.radius / 0.46)
+        haloMat.opacity = waves.opacity
+        echo.visible = rays.visible = Boolean(activeBeat.victim)
+        echo.position.copy(halo.position)
+        echo.position.y += 0.005
+        echo.scale.setScalar(waves.secondRadius / 0.46)
+        echoMat.opacity = waves.secondOpacity
+        rays.position.copy(echo.position)
+        sparkMat.opacity = waves.sparkOpacity
+        rays.children.forEach((ray, i) => {
+          const angle = (i * Math.PI) / 4 + 0.16
+          ray.position.set(
+            Math.cos(angle) * waves.sparkRadius,
+            0.006,
+            Math.sin(angle) * waves.sparkRadius,
+          )
+          ray.scale.set(waves.sparkLength, 0.055, 1)
+        })
       }
       if (sheet) {
         sheet.rotation.z = Math.PI * 0.94 * ease

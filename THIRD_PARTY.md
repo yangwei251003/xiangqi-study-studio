@@ -13,6 +13,8 @@
 
 走子动效参考了天天象棋的落子声体验、PyChess 中国象棋分析盘的连续位移和起终点标记，以及 SA 象棋开发者对 3D 吃子与语音的说明。本项目的动画曲线、棋盘材质与碰子音效为独立实现。[天天象棋体验记录](https://game.xiaomi.com/viewpoint/1403972829_1646639605648_9) · [PyChess 中国象棋分析盘](https://www.pychess.org/analysis/xiangqi) · [SA 象棋功能说明](https://sachess.com/xiangqi-help/)
 
+跳跃与吃子的节奏另参考了季哥象棋视频约 00:39 处的实战画面。棋子的弧线、投影、冲击波及声音由棋室自行绘制或合成。[季哥象棋对局片段](https://www.douyin.com/video/7684189539657010895)
+
 研读变例时的共同前缀和当前节点设计参考了开源棋类工程的走法树实现。借鉴范围为数据组织思路，界面、棋具与交互由本项目独立实现。[Hnefatafl 的局面树参考](https://github.com/dcampbell24/hnefatafl/blob/e4dc633352c9b0ecaa85524779105ab5effbf11d/src/game_tree.rs)
 
 赛事数据记录棋手、赛事、结果及坐标着法。项目独立编写讲解与练习，原站页面、教材图版和原评注归原权利人。每条棋谱可在界面追溯到原局或教材。数据目录与复验方法见 README 中的三份来源说明。

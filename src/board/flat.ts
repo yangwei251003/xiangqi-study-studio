@@ -15,7 +15,8 @@ import {
 import { bindInput, makeBadge } from './input'
 
 import { createSound } from './sound'
-import { contact, pose, type MoveBeat } from './motion'
+import { pose, type MoveBeat } from './motion'
+import { impactWaves, paintRecommendation } from './feedback'
 
 export function flatBoard(
   host: HTMLElement,
@@ -46,7 +47,7 @@ export function flatBoard(
     landed = true
     host.dataset.phase = 'impact'
     sound.play(state.marker, Boolean(flight.victim))
-    badge.impact(state, settings.reduced)
+    badge.impact(state, settings.reduced, flight.victim)
     pulse = performance.now()
     flight.onLand()
   }
@@ -58,7 +59,7 @@ export function flatBoard(
         ? Math.min(1, (time - started) / flight.duration)
         : 1
     const phase = flight && pose(flight, t)
-    if (flight && t >= contact) land()
+    if (flight && t >= flight.contact) land()
     const elapsed = time - pulse
     const wave =
       !settings.reduced && elapsed >= 0 && elapsed < 900
@@ -94,12 +95,15 @@ export function flatBoard(
       z: number,
       scale = 1,
       alpha = 1,
+      tilt = 0,
+      squash = 0,
     ) {
       if (!faces.has(code)) faces.set(code, paintFace(code, settings.skin))
       ctx.save()
       ctx.globalAlpha = alpha
       ctx.translate(x, z)
-      ctx.scale(scale, scale)
+      ctx.rotate(tilt)
+      ctx.scale(scale * (1 + squash), scale * (1 - squash))
       x = z = 0
       ctx.beginPath()
       ctx.arc(x, z, 0.43, 0, 7)
@@ -113,7 +117,7 @@ export function flatBoard(
       if (flight?.to === sq) continue
       const [x, z] = coords(sq)
       const shake =
-        sq === general && state.marker === 'check'
+        wave && sq === general && state.marker === 'check'
           ? Math.sin(elapsed * 0.038) * wave * 0.052
           : 0
       drawStone(code, x + shake, z)
@@ -127,24 +131,65 @@ export function flatBoard(
       if (flight.victim && phase.fade < 1)
         drawStone(
           flight.victim,
-          u + (dx / distance) * phase.fade * 0.47,
-          v + (dz / distance) * phase.fade * 0.47,
+          u + ((dx * 0.78 - dz * 0.3) / distance) * phase.kick,
+          v +
+            ((dz * 0.78 + dx * 0.3) / distance) * phase.kick -
+            0.13 * Math.sin(Math.PI * phase.kick),
           1 - phase.fade * 0.4,
           1 - phase.fade,
+          phase.kick * 0.32,
         )
       const cx = x + dx * phase.travel,
         cz = z + dz * phase.travel
       ctx.save()
-      ctx.fillStyle = '#271b1444'
+      ctx.fillStyle = '#271b14'
+      ctx.globalAlpha = 0.37 - phase.lift * 0.095
       ctx.beginPath()
-      ctx.ellipse(cx + 0.03, cz + 0.06, 0.4, 0.32, 0, 0, Math.PI * 2)
+      ctx.ellipse(
+        cx + 0.04 + phase.lift * 0.12,
+        cz + 0.06 + phase.lift * 0.16,
+        0.42 + phase.lift * 0.04,
+        0.32 + phase.lift * 0.05,
+        0,
+        0,
+        Math.PI * 2,
+      )
       ctx.fill()
       ctx.restore()
-      drawStone(flight.piece, cx, cz - phase.lift * 0.42, 1 + phase.lift * 0.13)
+      drawStone(
+        flight.piece,
+        cx,
+        cz - phase.lift * 0.7,
+        phase.scale,
+        1,
+        (phase.tilt * dx) / distance,
+        phase.squash,
+      )
       if (landed && !settings.reduced) {
         ctx.save()
-        ctx.globalAlpha = 1 - phase.after
-        ring(flight.to, '#ffe19a', 0.45 + phase.after * 0.42)
+        const waves = impactWaves(phase.after, Boolean(flight.victim))
+        ctx.globalAlpha = waves.opacity
+        ring(flight.to, '#ffe19a', waves.radius)
+        if (flight.victim) {
+          ctx.globalAlpha = waves.secondOpacity
+          ring(flight.to, '#c4572f', waves.secondRadius)
+          ctx.globalAlpha = waves.sparkOpacity
+          ctx.strokeStyle = '#fff0bf'
+          ctx.lineWidth = 0.05
+          ctx.lineCap = 'round'
+          ctx.beginPath()
+          for (let i = 0; i < 8; i++) {
+            const angle = (i * Math.PI) / 4 + 0.16,
+              ax = Math.cos(angle),
+              az = Math.sin(angle)
+            ctx.moveTo(u + ax * waves.sparkRadius, v + az * waves.sparkRadius)
+            ctx.lineTo(
+              u + ax * (waves.sparkRadius + waves.sparkLength),
+              v + az * (waves.sparkRadius + waves.sparkLength),
+            )
+          }
+          ctx.stroke()
+        }
         ctx.restore()
       }
     }
@@ -152,7 +197,8 @@ export function flatBoard(
       for (const s of lastSquares(state.last)) ring(s, '#436d54', 0.46)
     if (settings.guides)
       for (const value of state.annotated ?? [])
-        for (const s of lastSquares(value)) ring(s, '#5186a8', 0.45)
+        if (value.slice(2) !== state.recommended?.slice(2))
+          ring(value.slice(2), '#649399', 0.45)
     if (state.selected) ring(state.selected, '#327a69', 0.47)
     for (const s of state.targets ?? []) ring(s, '#3c8068', 0.11, true)
     const s = markSquare(state)
@@ -188,7 +234,11 @@ export function flatBoard(
             : '#3476a2',
         0.49 + 0.13 * wave,
       )
-    badge.set(flight && !landed ? undefined : state)
+    if (state.recommended) paintRecommendation(ctx, state.recommended)
+    badge.set(
+      flight && !landed ? undefined : state,
+      landed && t < 1 ? flight?.victim : undefined,
+    )
     if (flight && t === 1) {
       flight = undefined
       host.dataset.phase = 'idle'

@@ -37,6 +37,7 @@ export interface BoardState {
   marker?: "check" | "mate" | "key";
   transition?: "move" | "branch" | "chapter" | "jump";
   annotated?: string[];
+  recommended?: string;
   checks?: string[];
   beat?: import("./board/motion").MoveBeat;
 }

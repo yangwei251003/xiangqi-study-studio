@@ -1,5 +1,6 @@
 import type { BoardSettings, BoardState } from '../types'
 import { beatTitle } from './motion'
+import { symbols } from './art'
 
 export function bindInput(
   canvas: HTMLCanvasElement,
@@ -113,15 +114,16 @@ export function makeBadge(host: HTMLElement) {
   const frame = host.closest('.boardframe') ?? host
   frame.appendChild(badge)
   return {
-    set(state?: BoardState) {
-      const label = (state && beatTitle(state)) || ''
+    set(state?: BoardState, victim?: string) {
+      const label =
+        (state && beatTitle(state)) || (victim ? '吃' + symbols[victim] : '')
       if (badge.textContent !== label) badge.textContent = label
       badge.hidden = !label
-      badge.dataset.kind = state?.marker || ''
+      badge.dataset.kind = state?.marker || (victim ? 'capture' : '')
     },
-    impact(state: BoardState, reduced: boolean) {
-      this.set(state)
-      if (!reduced && state.marker && badge.animate)
+    impact(state: BoardState, reduced: boolean, victim?: string) {
+      this.set(state, victim)
+      if (!reduced && (state.marker || victim) && badge.animate)
         badge.animate(
           [
             { opacity: 0, transform: 'translate(-50%, 4px) scale(.91)' },

@@ -88,6 +88,14 @@ let settings = { ...defaults, ...read("board-settings", defaults) },
 let lastDrawnFen = "",
   replyAfter = 0;
 let inputEvents: AbortController | undefined;
+let hintRoute:
+  | {
+      fen: string;
+      move: string;
+      source: "book" | "engine";
+      alternatives: string[];
+    }
+  | undefined;
 let impactDone: (() => void) | undefined;
 let atImpact: Promise<void> = Promise.resolve();
 let viewedKey = "",
@@ -142,6 +150,7 @@ function cancel() {
     playing = 0;
   }
   hint = "";
+  hintRoute = undefined;
   selected = "";
 }
 function timeline() {
@@ -408,6 +417,10 @@ function draw(
         .filter((m) => m.startsWith(selected))
         .map((m) => m.slice(2))
     : [];
+  if (hintRoute && hintRoute.fen !== g.fen) {
+    hint = "";
+    hintRoute = undefined;
+  }
   const lastmove = state.ply ? line.moves[state.ply - 1] : undefined;
   const marker =
     status.reason === "checkmate"
@@ -490,6 +503,18 @@ function draw(
     replyAfter =
       performance.now() + (settings.reduced ? 0 : beat.duration + 65);
   }
+  const boardHost = host.querySelector<HTMLElement>("#boardhost")!;
+  boardHost.setAttribute(
+    "aria-label",
+    hintRoute
+      ? "中国象棋棋盘，指导箭头：" +
+          notation(g.fen, hintRoute.move) +
+          "，从 " +
+          hintRoute.move.slice(0, 2) +
+          " 到 " +
+          hintRoute.move.slice(2)
+      : "中国象棋棋盘",
+  );
   board?.setPosition({
     beat,
     fen: g.fen,
@@ -499,11 +524,8 @@ function draw(
     marker,
     checks: status.inCheck ? checkingLines(g) : [],
     transition,
-    annotated: hint
-      ? choicesAt()
-          .slice(0, 3)
-          .map((c) => c.move)
-      : [],
+    recommended: hintRoute?.move,
+    annotated: hintRoute?.alternatives,
   });
   persist();
   const label = study === featured ? "开局定式" : labels[study.kind];
@@ -529,6 +551,11 @@ function draw(
     '"></em>' +
     (settings.skin === "wood" ? "红木" : "金属") +
     '</button></div><div class="boardtools">' +
+    btn("hint", "指导", {
+      icon: "hint",
+      cls: "mobile-board-guide",
+      disabled: engineBusy || status.over,
+    }) +
     btn("camera", "复位", { icon: "reset" }) +
     btn("settings", "棋盘设置", { icon: "settings" }) +
     "</div>";
@@ -710,6 +737,10 @@ function renderSide() {
     n = state.ply;
   const cur = n ? names[n - 1] : "起始局面";
   const desc = currentCommentary();
+  const guideButton = host.querySelector<HTMLButtonElement>(
+    ".mobile-board-guide",
+  );
+  if (guideButton) guideButton.disabled = engineBusy || g.status().over;
   const compact = host.querySelector("#mobilebrief");
   if (compact)
     compact.innerHTML =
@@ -719,11 +750,12 @@ function renderSide() {
       esc(cur) +
       "</small><p>" +
       esc(
-        hidden
-          ? "独立判断当前局面，点指导查看候选着。"
-          : feedback.startsWith("你的应法")
-            ? feedback + " " + desc
-            : desc,
+        hint ||
+          (hidden
+            ? "独立判断当前局面，点指导查看候选着。"
+            : feedback.startsWith("你的应法")
+              ? feedback + " " + desc
+              : desc),
       ) +
       '</p></div><div class="mobilequick">' +
       btn("mobilelines", "变例", { icon: "branch" }) +
@@ -775,12 +807,18 @@ function renderSide() {
       ? '<p class="feedback">复盘建议 · ' + esc(finding.text) + "</p>"
       : "") +
     (feedback ? '<p class="feedback">' + esc(feedback) + "</p>" : "") +
-    (hint ? '<div class="hintbox">' + esc(hint) + "</div>" : "") +
+    (hint
+      ? '<div class="hintbox"><strong>\u2197 ' +
+        (hintRoute?.source === "book" ? "本线推荐" : "引擎推荐") +
+        "</strong> " +
+        esc(hint) +
+        "</div>"
+      : "") +
     '<div class="coachactions">' +
     btn("hint", engineBusy ? "分析中…" : "指导", {
       icon: "hint",
       cls: "primary",
-      disabled: engineBusy,
+      disabled: engineBusy || g.status().over,
     }) +
     btn("readcomment", voiceBusy() ? "停止朗读" : "朗读棋评", {
       icon: "music",
@@ -1086,15 +1124,30 @@ async function inputMove(m: string) {
 }
 async function giveHint() {
   if (engineBusy || g.status().over) return;
+  if (playing) cancel();
   const options = choicesAt();
-  if (options.length && state.mode !== "duel") {
-    const l = getLine();
-    const current =
-      options.find((c) => c.move === l.moves[state.ply]) || options[0];
+  const l = getLine();
+  const expected = l.moves[state.ply];
+  const current =
+    state.mode === "memory" && expected
+      ? { move: expected, idx: state.index, ply: state.ply }
+      : options.find((c) => c.move === expected) || options[0];
+  if (current && state.mode !== "duel") {
+    const sameLine = current.move === expected;
     const reason =
-      study.lines[current.idx].notes?.[current.ply] ||
-      study.lines[current.idx].intro ||
+      (sameLine && l.notes?.[state.ply]) ||
+      lines[current.idx].notes?.[current.ply] ||
+      lines[current.idx].intro ||
       "可沿棋谱比较后续变化。";
+    hintRoute = {
+      fen: g.fen,
+      move: current.move,
+      source: "book",
+      alternatives: options
+        .map((c) => c.move)
+        .filter((m) => m !== current.move)
+        .slice(0, 2),
+    };
     hint =
       "本线可试 " +
       notation(g.fen, current.move) +
@@ -1113,6 +1166,7 @@ async function giveHint() {
     return;
   }
   const token = generation;
+  const requestedFen = g.fen;
   engineBusy = true;
   renderSide();
   try {
@@ -1123,20 +1177,31 @@ async function giveHint() {
       undefined,
       () => token === generation,
     );
-    if (token === generation && g.legalMoves().map(moveToUcci).includes(a.best))
+    if (
+      token === generation &&
+      requestedFen === g.fen &&
+      g.legalMoves().map(moveToUcci).includes(a.best)
+    ) {
+      hintRoute = {
+        fen: g.fen,
+        move: a.best,
+        source: "engine",
+        alternatives: [],
+      };
       hint =
         a.engine +
         " · 深度 " +
         a.depth +
         "。" +
         positionExplanation(g.fen, a.best, a.pv);
+    }
   } catch (e) {
     if (token === generation) feedback = (e as Error).message;
   } finally {
     if (token === generation) {
       engineBusy = false;
-      renderSide();
-      if (hint && settings.coachVoice) speak(hint);
+      draw();
+      if (requestedFen === g.fen && hint && settings.coachVoice) speak(hint);
     }
   }
 }
@@ -1293,9 +1358,16 @@ export async function readerAction(act: string, v: string): Promise<boolean> {
       break;
     case "hint":
       closeModal();
+      if (window.innerWidth <= 700) {
+        const frame = host.querySelector(".boardframe");
+        const bounds = frame?.getBoundingClientRect();
+        if (bounds && (bounds.top < 0 || bounds.bottom > window.innerHeight))
+          frame?.scrollIntoView({
+            behavior: settings.reduced ? "instant" : "smooth",
+            block: "center",
+          });
+      }
       await giveHint();
-      if (window.innerWidth <= 700 && hint)
-        modal("指导", "<p>" + esc(hint) + "</p>");
       break;
     case "guidebook": {
       const s = study as Study & {

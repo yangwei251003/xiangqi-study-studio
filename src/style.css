@@ -1282,6 +1282,12 @@ select:focus-visible {
 @media (max-width: 540px) {
   .board-callout {font-size: 13px; padding: .12em .58em; letter-spacing: .055em; top: 4px}
 }
+.boardtools .mobile-board-guide { display: none; }
+@media (max-width: 700px) {
+  .boardtools .mobile-board-guide { display: inline-flex; }
+}
+.board-callout[data-kind=capture] { background: #784222; border-color: #f3c37b; color: #fff1cf; }
+.hintbox strong { color: #006553; white-space: nowrap; margin-right: .3em; }
 .board-callout[data-kind=check] {background: #973d32; border-color: #efb19a}
 .board-callout[data-kind=mate] {color: #412e18; background: linear-gradient(110deg,#edc47b,#ffe9a9,#e7b66a); border-color: #ffe4ac}
 
@@ -1289,5 +1295,6 @@ select:focus-visible {
   .boardbrand > span,
   .boardbrand > i,
   .boardtools button span { display: none; }
+  .boardtools .mobile-board-guide span { display: inline; }
   .boardtools button { min-width: 36px; min-height: 30px; justify-content: center; }
 }
