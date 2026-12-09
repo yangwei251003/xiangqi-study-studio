@@ -1948,5 +1948,94 @@
         "coachCorrect": true
       }
     ]
+  },
+  "nativeComparison": {
+    "browserMs": 2400,
+    "browserThreads": 1,
+    "nativeMs": 8000,
+    "nativeThreads": 2,
+    "nativeHashMiB": 64,
+    "nativeRelease": "Pikafish-2026-09-06",
+    "rows": [
+      {
+        "id": "tactic-1563-43-1",
+        "fen": "r3ka3/4a4/c3b1n2/1R2p3p/2b3r2/p1nCP1p2/3C4P/4N1N2/4A2c1/1RB1KAB2 w - - 2 22",
+        "browser": "b6b9",
+        "depth": 21,
+        "native": "b6b9",
+        "same": true
+      },
+      {
+        "id": "tactic-11605-42-3",
+        "fen": "r1bakabr1/4c1c2/4n4/pCp5p/9/2P3B2/P4Rn1P/2N3C2/4N4/R2AKAB2 b - - 2 21",
+        "browser": "e7g6",
+        "depth": 20,
+        "native": "e7g6",
+        "same": true
+      },
+      {
+        "id": "tactic-62-26-1",
+        "fen": "2bakacr1/5r2n/nc2b4/2p1pC2p/p8/2P3R2/P3P3P/1CN1B1N2/4A4/2BAKR3 b - - 12 13",
+        "browser": "f9e8",
+        "depth": 24,
+        "native": "f9e8",
+        "same": true
+      },
+      {
+        "id": "tactic-4692-28-3",
+        "fen": "4kab2/4a4/n2cb2c1/p1p1p3p/3r3n1/P1P3R1P/1r2P1P2/2N1BC2N/4A4/R2CKAB2 b - - 0 14",
+        "browser": "d7d0",
+        "depth": 21,
+        "native": "h7f7",
+        "same": false,
+        "browser30s": "d7d0",
+        "depth30s": 33,
+        "nativePaired10s": {
+          "depth": 27,
+          "scoresForSideToMove": {
+            "d7d0": [
+              "cp",
+              -53
+            ],
+            "h7f7": [
+              "cp",
+              -57
+            ]
+          }
+        }
+      },
+      {
+        "id": "tactic-4945-75-5",
+        "fen": "2Rcka1n1/n2Ra4/4b4/p3p3p/2b4r1/3N1pB2/P3P3P/3C5/4A4/4KAB2 w - - 9 38",
+        "browser": "c9b9",
+        "depth": 22,
+        "native": "c9b9",
+        "same": true
+      },
+      {
+        "id": "tactic-85-74-2",
+        "fen": "5a3/4kn3/br1ab4/8p/p5p2/3N5/4P1n1P/3C1A2B/4A4/2R1K4 b - - 0 37",
+        "browser": "f8g6",
+        "depth": 19,
+        "native": "f8g6",
+        "same": true
+      },
+      {
+        "id": "tactic-4517-55-4",
+        "fen": "3akabr1/9/4bc3/p3p4/1r3n3/P4R1N1/2P2R2P/N1c6/4C4/2BAKAB2 w - - 4 28",
+        "browser": "f4f5",
+        "depth": 21,
+        "native": "f4f5",
+        "same": true
+      },
+      {
+        "id": "tactic-7990-36-1",
+        "fen": "2cnkab2/4a4/4b1n2/2P1p3p/6p2/1R1N3r1/P3P1PcP/3C2N2/4A4/2rCKABR1 b - - 3 18",
+        "browser": "h3e3",
+        "depth": 23,
+        "native": "h3e3",
+        "same": true
+      }
+    ]
   }
 }
