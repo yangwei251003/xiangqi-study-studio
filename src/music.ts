@@ -31,9 +31,15 @@ const hardwareVolume = Math.abs(player.volume - 0.5) > 0.01;
 const time = (seconds: number) =>
   Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
 
+let ducked = false;
+export function duckMusic(on: boolean) {
+  if (ducked === on) return;
+  ducked = on;
+  setVolume();
+}
 function setVolume() {
-  player.volume = (volume / 100) ** 2;
-  player.muted = volume === 0;
+  player.volume = (volume / 100) ** 2 * (ducked ? 0.24 : 1);
+  player.muted = volume === 0 || (ducked && hardwareVolume);
 }
 function update() {
   const header =

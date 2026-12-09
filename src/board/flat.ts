@@ -12,7 +12,10 @@ import {
   markSquare,
   lastSquares,
 } from './art'
-import { bindInput, createSound, makeBadge } from './input'
+import { bindInput, makeBadge } from './input'
+
+import { createSound } from './sound'
+import { contact, pose, type MoveBeat } from './motion'
 
 export function flatBoard(
   host: HTMLElement,
@@ -25,7 +28,7 @@ export function flatBoard(
     offY = 0
   let art = paintBoard(settings.skin, settings.coordinates)
   const faces = new Map<string, HTMLCanvasElement>(),
-    sound = createSound(),
+    sound = createSound(() => settings.sound),
     canvas = document.createElement('canvas')
   host.appendChild(canvas)
   canvas.dataset.renderer = '2d'
@@ -33,12 +36,43 @@ export function flatBoard(
     'display:block;width:100%;height:100%;touch-action:none'
   const ctx = canvas.getContext('2d')!,
     badge = makeBadge(host)
+  let flight: MoveBeat | undefined,
+    started = 0,
+    landed = false,
+    frame = 0,
+    pulse = -Infinity
+  function land() {
+    if (!flight || landed) return
+    landed = true
+    host.dataset.phase = 'impact'
+    sound.play(state.marker, Boolean(flight.victim))
+    badge.impact(state, settings.reduced)
+    pulse = performance.now()
+    flight.onLand()
+  }
   function render() {
+    cancelAnimationFrame(frame)
+    const time = performance.now()
+    const t =
+      flight && !settings.reduced
+        ? Math.min(1, (time - started) / flight.duration)
+        : 1
+    const phase = flight && pose(flight, t)
+    if (flight && t >= contact) land()
+    const elapsed = time - pulse
+    const wave =
+      !settings.reduced && elapsed >= 0 && elapsed < 900
+        ? Math.sin((Math.PI * elapsed) / 900)
+        : 0
     const width = host.clientWidth || 320,
       height = host.clientHeight || 350,
       dpr = Math.min(devicePixelRatio || 1, 2)
-    canvas.width = width * dpr
-    canvas.height = height * dpr
+    if (canvas.width !== Math.floor(width * dpr))
+      canvas.width = Math.floor(width * dpr)
+    if (canvas.height !== Math.floor(height * dpr))
+      canvas.height = Math.floor(height * dpr)
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.clearRect(0, 0, canvas.width, canvas.height)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ratio = Math.min(width / (W + 0.15), height / (H + 0.15))
     offX = (width - W * ratio) / 2
@@ -54,15 +88,65 @@ export function flatBoard(
       ctx.lineWidth = 0.048
       fill ? ctx.fill() : ctx.stroke()
     }
-    for (const [sq, code] of position(state.fen)) {
+    function drawStone(
+      code: string,
+      x: number,
+      z: number,
+      scale = 1,
+      alpha = 1,
+    ) {
       if (!faces.has(code)) faces.set(code, paintFace(code, settings.skin))
-      const [x, z] = coords(sq)
       ctx.save()
+      ctx.globalAlpha = alpha
+      ctx.translate(x, z)
+      ctx.scale(scale, scale)
+      x = z = 0
       ctx.beginPath()
       ctx.arc(x, z, 0.43, 0, 7)
       ctx.clip()
       ctx.drawImage(faces.get(code)!, x - 0.43, z - 0.43, 0.86, 0.86)
       ctx.restore()
+    }
+    const pieces = position(state.fen)
+    const general = markSquare(state)
+    for (const [sq, code] of pieces) {
+      if (flight?.to === sq) continue
+      const [x, z] = coords(sq)
+      const shake =
+        sq === general && state.marker === 'check'
+          ? Math.sin(elapsed * 0.038) * wave * 0.052
+          : 0
+      drawStone(code, x + shake, z)
+    }
+    if (flight && phase) {
+      const [x, z] = coords(flight.from),
+        [u, v] = coords(flight.to)
+      const dx = u - x,
+        dz = v - z,
+        distance = Math.hypot(dx, dz) || 1
+      if (flight.victim && phase.fade < 1)
+        drawStone(
+          flight.victim,
+          u + (dx / distance) * phase.fade * 0.47,
+          v + (dz / distance) * phase.fade * 0.47,
+          1 - phase.fade * 0.4,
+          1 - phase.fade,
+        )
+      const cx = x + dx * phase.travel,
+        cz = z + dz * phase.travel
+      ctx.save()
+      ctx.fillStyle = '#271b1444'
+      ctx.beginPath()
+      ctx.ellipse(cx + 0.03, cz + 0.06, 0.4, 0.32, 0, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.restore()
+      drawStone(flight.piece, cx, cz - phase.lift * 0.42, 1 + phase.lift * 0.13)
+      if (landed && !settings.reduced) {
+        ctx.save()
+        ctx.globalAlpha = 1 - phase.after
+        ring(flight.to, '#ffe19a', 0.45 + phase.after * 0.42)
+        ctx.restore()
+      }
     }
     if (settings.paths)
       for (const s of lastSquares(state.last)) ring(s, '#436d54', 0.46)
@@ -72,7 +156,29 @@ export function flatBoard(
     if (state.selected) ring(state.selected, '#327a69', 0.47)
     for (const s of state.targets ?? []) ring(s, '#3c8068', 0.11, true)
     const s = markSquare(state)
-    if (s && state.marker)
+    if (state.marker === 'mate' && (!flight || landed)) {
+      ctx.fillStyle = 'rgba(242,187,76,' + (0.08 + 0.13 * wave) + ')'
+      ctx.fillRect(-W / 2, -H / 2, W, H)
+    }
+    if (s && settings.guides && (!flight || landed)) {
+      for (const line of state.checks ?? []) {
+        const from = line.slice(0, 2),
+          to = line.slice(2, 4),
+          [x, z] = coords(from),
+          [u, v] = coords(to)
+        ctx.save()
+        ctx.strokeStyle = state.marker === 'mate' ? '#bd882f' : '#b04739'
+        ctx.setLineDash([0.13, 0.13])
+        ctx.lineWidth = 0.034
+        ctx.beginPath()
+        ctx.moveTo(x, z)
+        ctx.lineTo(u, v)
+        ctx.stroke()
+        ctx.restore()
+        ring(from, state.marker === 'mate' ? '#bd882f' : '#b04739', 0.45)
+      }
+    }
+    if (s && state.marker && (!flight || landed))
       ring(
         s,
         state.marker === 'mate'
@@ -80,9 +186,15 @@ export function flatBoard(
           : state.marker === 'check'
             ? '#b7312c'
             : '#3476a2',
-        0.49,
+        0.49 + 0.13 * wave,
       )
-    badge.set(state.marker)
+    badge.set(flight && !landed ? undefined : state)
+    if (flight && t === 1) {
+      flight = undefined
+      host.dataset.phase = 'idle'
+    }
+    if (flight || (state.marker && !settings.reduced && elapsed < 900))
+      frame = requestAnimationFrame(render)
   }
   const remove = bindInput(
     canvas,
@@ -96,14 +208,20 @@ export function flatBoard(
     onSquare,
     () => state,
     () => settings,
-    () => sound.wake(settings.sound),
+    sound.wake,
   )
   const observer = new ResizeObserver(render)
   observer.observe(host)
   render()
   return {
     setPosition(s) {
-      if (s.fen !== state.fen) sound.play(s, settings.sound, false)
+      if (s.fen !== state.fen || s.transition !== 'move') {
+        flight = s.fen !== state.fen ? s.beat : undefined
+        started = performance.now()
+        pulse = -Infinity
+        landed = false
+        host.dataset.phase = flight ? 'travel' : 'idle'
+      }
       state = s
       render()
     },
@@ -113,10 +231,12 @@ export function flatBoard(
         faces.clear()
       }
       settings = { ...o }
+      sound.sync()
       render()
     },
     resetCamera: render,
     dispose() {
+      cancelAnimationFrame(frame)
       remove()
       observer.disconnect()
       sound.dispose()

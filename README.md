@@ -47,7 +47,17 @@
 
 ## 操作
 
-点击棋子后点落点，也可拖子。棋盘设置中启用视角拖动后可以旋转、平移和缩放，点「复位」回到俯视。提供红木和金属棋具、坐标、走子路径、候选辅助线、将军音效与减少动态效果。键盘聚焦棋盘后用方向键选格、回车操作。在阅读区用左右方向键走谱、空格播放或暂停。手机可在棋盘下方展开本步棋评和变例。
+点击棋子后点落点，也可拖子。棋盘设置中启用视角拖动后可以旋转、平移和缩放，点「复位」回到俯视。提供红木和金属棋具、坐标、走子路径、候选辅助线、走子和将杀音效与减少动态效果。键盘聚焦棋盘后用方向键选格、回车操作。在阅读区用左右方向键走谱、空格播放或暂停。手机可在棋盘下方展开本步棋评和变例。
+
+### 跟着棋子听棋评
+
+点「下一着」或播放键，跟随棋子从起点走到落点。吃子时先碰子再退场。将军会标出将帅和攻击子，规则确认将死后显示胜方。勾选「减少动态效果」可直接显示结果。拖动进度条、回退和切线可安静地对照局面。
+
+自己落子后会听到报着和本步棋理。点「指导」听候选着，点「朗读棋评」可重听当前讲解，播放中再点可停止。演示报着、自动讲解和棋子音效可在「棋盘设置」里分别开关。讲解期间背景音乐自动降低，结束后恢复。手机可从棋盘下方「棋评」进入。
+
+普通话配音使用微软神经语音晓晓（`zh-CN-XiaoxiaoNeural`，语速 +9%）。内置棋谱与通用棋理按短句在微软服务端预先合成，手机和电脑按需播放相同录音。自由对局依据局面、候选着与引擎续着选取讲解。设备提供晓晓系统语音时，也可朗读录音库以外的措辞。首次发声需要一次点击或键盘操作。
+
+[听晓晓讲解首步中炮](https://yangwei251003.github.io/xiangqi-study-studio/demos/xiaoxiao-first-move.mp3) · [看一段有声马后炮演示](https://yangwei251003.github.io/xiangqi-study-studio/demos/board-feedback.mp4)
 
 ## 本地运行
 
@@ -61,8 +71,17 @@ npm run dev
 ```sh
 npm run check
 npm run validate
+npm run validate:voice
 npm run build
 npm run preview
+```
+
+配音录音保存在 `public/voice/xiaoxiao/`。日常开发直接使用随源码提供的录音。需要重配时，在 Node.js 24、Python 3、FFmpeg、NumPy 和 edge-tts 7 环境中依次运行以下命令。第二步会将公开教材语句发送给微软进行合成。
+
+```sh
+node scripts/voice-corpus.mjs voice-corpus.json
+python scripts/record-xiaoxiao.py voice-corpus.json voice-takes
+python scripts/package-xiaoxiao.py voice-takes public/voice/xiaoxiao
 ```
 
 Vite 从锁定的 npm 包复制引擎到构建目录。网页使用相对路径，可部署至 GitHub Pages 的仓库子路径。静态站通过同源 Service Worker 为引擎提供隔离头，支持响应头配置的宿主可直接设置 COOP 与 COEP。浏览器首次打开静态站时可能刷新一次。

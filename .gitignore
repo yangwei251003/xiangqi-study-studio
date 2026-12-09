@@ -7,3 +7,5 @@ dist/
 
 public/engine/vendor/
 public/licenses/
+voice-corpus.json
+voice-takes/

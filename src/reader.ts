@@ -6,6 +6,8 @@ import type {
   Line,
 } from "./types";
 import { createBoard } from "./board";
+import { moveBeat } from "./board/motion";
+import { warmVoice, speak, stopVoice, voiceBusy } from "./voice";
 import {
   Game,
   START_FEN,
@@ -13,6 +15,7 @@ import {
   notation,
   parseUcci,
   moveToUcci,
+  checkingLines,
   positionExplanation,
 } from "./chess";
 import { analyse } from "./engine";
@@ -39,7 +42,9 @@ const defaults: BoardSettings = {
   coordinates: true,
   paths: true,
   guides: true,
-  sound: false,
+  sound: true,
+  coachVoice: true,
+  demoVoice: true,
   reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
   rotate: false,
 };
@@ -67,7 +72,7 @@ let study: Study = featured,
     origin: 8,
     home: 0,
   };
-let settings = read("board-settings", defaults),
+let settings = { ...defaults, ...read("board-settings", defaults) },
   board: BoardView | undefined,
   host: HTMLElement | undefined,
   g = new Game(),
@@ -80,6 +85,11 @@ let settings = read("board-settings", defaults),
   feedback = "",
   engineBusy = false,
   reviewHidden = false;
+let lastDrawnFen = "",
+  replyAfter = 0;
+let inputEvents: AbortController | undefined;
+let impactDone: (() => void) | undefined;
+let atImpact: Promise<void> = Promise.resolve();
 let viewedKey = "",
   viewedRoot = "",
   viewedMoves: string[] = [];
@@ -119,6 +129,11 @@ function persist() {
 }
 function cancel() {
   generation++;
+  stopVoice();
+  impactDone?.();
+  impactDone = undefined;
+  atImpact = Promise.resolve();
+  replyAfter = 0;
   state.pendingReply = false;
   delete state.bookReply;
   engineBusy = false;
@@ -291,7 +306,7 @@ async function resumeReply() {
       state.pendingReply = false;
       delete state.bookReply;
       engineBusy = false;
-      draw();
+      draw("move", "coach");
     }
   }
 }
@@ -331,12 +346,46 @@ export function restoreStudy() {
 }
 export function stopReader() {
   cancel();
+  inputEvents?.abort();
+  lastDrawnFen = "";
   board?.dispose();
   board = undefined;
   host = undefined;
 }
 export function mountReader(el: HTMLElement) {
   host = el;
+  inputEvents?.abort();
+  inputEvents = new AbortController();
+  const warm = () => {
+    if (settings.demoVoice || settings.coachVoice) warmVoice();
+  };
+  document.addEventListener(
+    "coach-voice-change",
+    () => {
+      const label = voiceBusy() ? "停止朗读" : "朗读棋评";
+      for (const button of document.querySelectorAll<HTMLButtonElement>(
+        '[data-act="readcomment"]',
+      )) {
+        const caption = button.querySelector("span");
+        if (caption) caption.textContent = label;
+        button.title = label;
+        button.setAttribute("aria-label", label);
+      }
+    },
+    { signal: inputEvents.signal },
+  );
+  for (const event of ["pointerdown", "touchend", "keydown", "click"])
+    document.addEventListener(event, warm, {
+      capture: true,
+      signal: inputEvents.signal,
+    });
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      if (document.hidden) stopVoice();
+    },
+    { signal: inputEvents.signal },
+  );
   el.innerHTML =
     '<div id="readhead"></div><div class="workbench"><section class="stage"><div class="boardframe"><div id="boardbar"></div><div id="boardhost" aria-label="中国象棋棋盘"></div></div><div id="mobilebrief"></div><div id="playbar"></div><div id="scoretrack"></div></section><aside class="inspector" id="inspector"></aside></div>';
   board = createBoard(el.querySelector("#boardhost")!, onSquare);
@@ -344,7 +393,10 @@ export function mountReader(el: HTMLElement) {
   draw("chapter");
   if (state.pendingReply && !g.status().over) void resumeReply();
 }
-function draw(transition: BoardState["transition"] = "move") {
+function draw(
+  transition: BoardState["transition"] = "move",
+  narration: "coach" | "demo" = "demo",
+) {
   if (!host) return;
   timeline();
   const line = getLine(),
@@ -367,12 +419,85 @@ function draw(transition: BoardState["transition"] = "move") {
             (study.kind === "mate" && state.ply === 1)
           ? "key"
           : undefined;
+  const before = fens[state.ply - 1];
+  const token = generation;
+  const beat =
+    transition === "move" &&
+    lastmove &&
+    before === lastDrawnFen &&
+    before !== g.fen
+      ? moveBeat(before, lastmove, narration === "demo" ? rate : 1, () => {
+          if (generation !== token) return;
+          impactDone?.();
+          impactDone = undefined;
+          if (g.fen !== lastDrawnFen || document.hidden) return;
+          if (
+            narration === "coach" ? !settings.coachVoice : !settings.demoVoice
+          )
+            return;
+          const side = g.turn === "w" ? "黑方" : "红方";
+          const victim = beat?.victim;
+          const captured: Record<string, string> = {
+            R: "车",
+            r: "车",
+            N: "马",
+            n: "马",
+            C: "炮",
+            c: "炮",
+            B: "相",
+            b: "象",
+            A: "仕",
+            a: "士",
+            P: "兵",
+            p: "卒",
+          };
+          const cue =
+            (victim ? "，吃" + captured[victim] : "") +
+            (marker === "mate"
+              ? "，绝杀，" + side + "胜"
+              : marker === "check"
+                ? "，将军"
+                : "");
+          const comment =
+            narration === "coach" && !reviewHidden && marker !== "mate"
+              ? state.mode === "memory"
+                ? ""
+                : spokenCommentary()
+                    .split(/(?<=[。！？])/u)
+                    .filter(
+                      (sentence) =>
+                        sentence.trim() !== names[state.ply - 1] + "。",
+                    )
+                    .slice(0, 2)
+                    .join("")
+              : "";
+          const call = side + "，" + names[state.ply - 1] + cue + "。";
+          const reason = comment
+            ? positionExplanation(before, lastmove)
+                .split("。")
+                .slice(1)
+                .join("。")
+            : "";
+          speak(call + comment, true, call + reason);
+        })
+      : undefined;
+  lastDrawnFen = g.fen;
+  if (beat) {
+    impactDone?.();
+    atImpact = new Promise((resolve) => {
+      impactDone = resolve;
+    });
+    replyAfter =
+      performance.now() + (settings.reduced ? 0 : beat.duration + 65);
+  }
   board?.setPosition({
+    beat,
     fen: g.fen,
     last: lastmove,
     selected,
     targets,
     marker,
+    checks: status.inCheck ? checkingLines(g) : [],
     transition,
     annotated: hint
       ? choicesAt()
@@ -548,12 +673,9 @@ function branchPanel() {
     "</section>"
   );
 }
-function renderSide() {
-  if (!host) return;
+function currentCommentary() {
   const l = getLine(),
-    hidden = reviewHidden && !hint;
-  const n = state.ply;
-  const cur = n ? names[n - 1] : "起始局面";
+    n = state.ply;
   let desc = n ? l.notes?.[n - 1] : "";
   if (!desc && l.intro && n === l.moves.length) desc = l.intro;
   if (!desc && n > 0) desc = positionExplanation(fens[n - 1], l.moves[n - 1]);
@@ -574,6 +696,20 @@ function renderSide() {
                   ? "红胜"
                   : "黑胜");
   }
+  return desc;
+}
+function spokenCommentary() {
+  if (state.mode === "duel" && feedback.includes("。"))
+    return feedback.slice(feedback.indexOf("。") + 1) || currentCommentary();
+  return currentCommentary();
+}
+function renderSide() {
+  if (!host) return;
+  const l = getLine(),
+    hidden = reviewHidden && !hint,
+    n = state.ply;
+  const cur = n ? names[n - 1] : "起始局面";
+  const desc = currentCommentary();
   const compact = host.querySelector("#mobilebrief");
   if (compact)
     compact.innerHTML =
@@ -645,6 +781,9 @@ function renderSide() {
       icon: "hint",
       cls: "primary",
       disabled: engineBusy,
+    }) +
+    btn("readcomment", voiceBusy() ? "停止朗读" : "朗读棋评", {
+      icon: "music",
     }) +
     btn("undo", "悔棋", { icon: "undo", disabled: state.ply === 0 }) +
     btn("restart", "重开", { icon: "reset" }) +
@@ -779,6 +918,7 @@ async function inputMove(m: string) {
       mode,
     });
     draw();
+    if (settings.coachVoice) speak(feedback);
     return;
   }
   if (
@@ -805,6 +945,7 @@ async function inputMove(m: string) {
         mode,
       });
       draw();
+      if (settings.coachVoice) speak(feedback);
       return;
     }
   }
@@ -867,7 +1008,7 @@ async function inputMove(m: string) {
         ? "已转入实战分析，继续检验后续变化。"
         : "";
   reviewHidden = false;
-  draw();
+  draw("move", "coach");
   if (mode === "read") return;
   if (
     (mode === "memory" || mode === "apply") &&
@@ -904,8 +1045,6 @@ async function inputMove(m: string) {
   persist();
   renderSide();
   try {
-    if (reply && !settings.reduced)
-      await new Promise((resolve) => setTimeout(resolve, 240));
     if (!reply) {
       const a = await analyse(
         getRoot(),
@@ -924,6 +1063,9 @@ async function inputMove(m: string) {
           "。" +
           positionExplanation(g.fen, reply, a.pv);
     }
+    await atImpact;
+    const wait = replyAfter - performance.now();
+    if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
     if (
       token !== generation ||
       !reply ||
@@ -938,7 +1080,7 @@ async function inputMove(m: string) {
       state.pendingReply = false;
       delete state.bookReply;
       engineBusy = false;
-      draw();
+      draw("move", "coach");
     }
   }
 }
@@ -967,6 +1109,7 @@ async function giveHint() {
           "。"
         : "");
     draw();
+    if (settings.coachVoice) speak(hint);
     return;
   }
   const token = generation;
@@ -993,6 +1136,7 @@ async function giveHint() {
     if (token === generation) {
       engineBusy = false;
       renderSide();
+      if (hint && settings.coachVoice) speak(hint);
     }
   }
 }
@@ -1007,8 +1151,18 @@ function togglePlay() {
     return;
   }
   if (!getLine().moves.length) return;
-  if (state.ply === getLine().moves.length) state.ply = 0;
+  if (state.ply === getLine().moves.length) {
+    state.ply = 0;
+    draw("jump");
+  }
   playing = window.setInterval(() => {
+    if (
+      impactDone ||
+      voiceBusy() ||
+      performance.now() < replyAfter ||
+      document.hidden
+    )
+      return;
     if (state.ply >= getLine().moves.length) {
       cancel();
       draw();
@@ -1061,10 +1215,32 @@ export function readerChange(id: string, val: string) {
 export async function readerAction(act: string, v: string): Promise<boolean> {
   if (!host) return false;
   switch (act) {
+    case "readcomment":
+      if (voiceBusy()) {
+        stopVoice();
+        break;
+      }
+      warmVoice();
+      speak(
+        hint ||
+          (reviewHidden
+            ? "先独立判断，点指导后可听候选着。"
+            : spokenCommentary()),
+        false,
+        !reviewHidden && state.ply
+          ? positionExplanation(
+              fens[state.ply - 1],
+              getLine().moves[state.ply - 1],
+            )
+          : undefined,
+      );
+      break;
     case "mobilelines":
       modal("当前变例", branchPanel());
       break;
     case "mobilecoach":
+      tab = "coach";
+      renderSide();
       modal(
         "本步棋评",
         host.querySelector(".coach")?.innerHTML || "<p>请打开局面解析。</p>",
@@ -1089,7 +1265,7 @@ export async function readerAction(act: string, v: string): Promise<boolean> {
         toast("请实际落子，或点「指导」");
         break;
       }
-      visit(state.index, to);
+      visit(state.index, to, act === "next" ? "move" : "jump");
       break;
     }
     case "prev":
@@ -1196,7 +1372,9 @@ export async function readerAction(act: string, v: string): Promise<boolean> {
             paths: "上一步路径",
             guides: "变例辅助线",
             rotate: "拖动旋转视角",
-            sound: "将军音效",
+            sound: "走子、吃子与将杀音效",
+            demoVoice: "演示语音报着",
+            coachVoice: "落子后讲解 · 微软晓晓",
             reduced: "减少动态效果",
           })
             .map(
@@ -1241,6 +1419,7 @@ export async function readerAction(act: string, v: string): Promise<boolean> {
       state.origin = 10;
       reviewHidden = false;
       visit(i, 10, "branch");
+      if (settings.coachVoice) speak(currentCommentary());
       break;
     }
     case "tryline":
@@ -1372,6 +1551,10 @@ export async function readerAction(act: string, v: string): Promise<boolean> {
 export function boardSetting(k: string, v: boolean) {
   if (k in settings && k !== "skin") {
     (settings as any)[k] = v;
+    if (k === "coachVoice" || k === "demoVoice") {
+      if (v) warmVoice();
+      else stopVoice();
+    }
     save("board-settings", settings);
     board?.configure(settings);
     draw();

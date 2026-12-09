@@ -6,9 +6,12 @@
 | [pikafish-js rules](https://github.com/Maicarons/pikafish-js/tree/3868fdf5ad0a7c5eeefd1dc23479832fadf7aba8/packages/rules) | @pikafish-js/rules 1.0.0，AGPL-3.0-or-later | 规则、走子合法性和中文记谱 |
 | [Fairy-Stockfish WASM](https://github.com/fairy-stockfish/fairy-stockfish.wasm/tree/b2e693ef1e111233ce3fb40685921708b3276ed6) | fairy-stockfish-nnue.wasm 1.1.12，GPL-3.0，上游版本带 AUTHORS 与 Copying.txt | 实时本机象棋搜索，使用经典评估。源码及构建说明在所链上游提交，二进制按锁文件原样复制 |
 | [Supabase JS](https://github.com/supabase/supabase-js) | MIT | 学习记录同步、设备或邮箱认证 |
+| [微软中文神经语音](https://learn.microsoft.com/azure/ai-services/speech-service/language-support?tabs=tts) | zh-CN-XiaoxiaoNeural | 棋评与报着在微软服务端合成，站内只含生成的音频。录制工具使用 [edge-tts](https://github.com/rany2/edge-tts)，重制脚本见 scripts/record-xiaoxiao.py。 |
 | [Vite](https://github.com/vitejs/vite) · [TypeScript](https://github.com/microsoft/TypeScript) | MIT / Apache-2.0 | 开发与构建 |
 
 源码依赖及间接依赖由 npm 锁文件固定。发布版在 `licenses/` 保留直接依赖的许可与声明，在 `engine/vendor/` 保留运行时引擎作者和许可。
+
+走子动效参考了天天象棋的落子声体验、PyChess 中国象棋分析盘的连续位移和起终点标记，以及 SA 象棋开发者对 3D 吃子与语音的说明。本项目的动画曲线、棋盘材质与碰子音效为独立实现。[天天象棋体验记录](https://game.xiaomi.com/viewpoint/1403972829_1646639605648_9) · [PyChess 中国象棋分析盘](https://www.pychess.org/analysis/xiangqi) · [SA 象棋功能说明](https://sachess.com/xiangqi-help/)
 
 研读变例时的共同前缀和当前节点设计参考了开源棋类工程的走法树实现。借鉴范围为数据组织思路，界面、棋具与交互由本项目独立实现。[Hnefatafl 的局面树参考](https://github.com/dcampbell24/hnefatafl/blob/e4dc633352c9b0ecaa85524779105ab5effbf11d/src/game_tree.rs)
 

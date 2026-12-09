@@ -9,7 +9,9 @@ export const defaults: BoardSettings = {
   coordinates: true,
   paths: true,
   guides: true,
-  sound: false,
+  sound: true,
+  coachVoice: true,
+  demoVoice: true,
   reduced: false,
   rotate: false,
 }

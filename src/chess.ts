@@ -39,6 +39,20 @@ export class Game extends RulesGame {
     return s;
   }
 }
+// Locate the checking piece even when a discovered check came from another file.
+export function checkingLines(g: Game): string[] {
+  const board = g.position.board, checks: string[] = [];
+  for (const [rank,row] of board.entries()) {
+    for (const [file,piece] of row.entries()) {
+      if (!piece || piece.color === g.turn) continue;
+      for (const move of pseudoMovesFrom(board, {file, rank})) {
+        const target = board[move.to.rank][move.to.file];
+        if (target?.type === "k" && target.color === g.turn) checks.push(moveToUcci(move));
+      }
+    }
+  }
+  return checks;
+}
 const nums = "一二三四五六七八九";
 export function replay(
   fen: string | undefined,
@@ -139,9 +153,7 @@ export function positionExplanation(
   const after = g.position;
   const n = notation(fen, move);
   const target = r.captured
-    ? { r: "车", c: "炮", n: "马", b: "相象", a: "士", k: "将帅", p: "兵卒" }[
-        r.captured.type
-      ]
+    ? PIECE_NAMES[r.captured.type][r.captured.color === "w" ? "red" : "black"]
     : "";
   let desc = r.check
     ? "这着形成将军，先核对对方的解将手段。"

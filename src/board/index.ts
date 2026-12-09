@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { createSound } from './sound'
+import { contact, pose, type MoveBeat } from './motion'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { BoardState, BoardSettings, BoardView } from '../types'
@@ -16,7 +18,7 @@ import {
   markSquare,
   lastSquares,
 } from './art'
-import { bindInput, createSound, makeBadge } from './input'
+import { bindInput, makeBadge } from './input'
 import { flatBoard } from './flat'
 
 type Stone = {
@@ -68,15 +70,20 @@ export function createBoard(
   let view = createScene(host, gl, onSquare)
   function lost(e: Event) {
     e.preventDefault()
+    const pending = host.dataset.phase === 'travel' ? state.beat : undefined
     view.dispose()
     view = flatBoard(host, onSquare)
     view.configure(opts)
-    view.setPosition(state)
+    view.setPosition({ ...state, beat: undefined })
+    pending?.onLand()
   }
   canvas.addEventListener('webglcontextlost', lost, { once: true })
   return {
     setPosition(s) {
-      state = s
+      state = {
+        ...s,
+        beat: s.beat ?? (s.fen === state.fen ? state.beat : undefined),
+      }
       view.setPosition(s)
     },
     configure(o) {
@@ -424,7 +431,18 @@ function createScene(
       }
     if (state.selected) mark(state.selected, '#068c6a')
     for (const t of state.targets ?? []) mark(t, '#12835f', !stones.has(t))
-    const s = markSquare(state)
+    const s = activeBeat && !landed ? undefined : markSquare(state)
+    if (
+      s &&
+      settings.guides &&
+      (state.marker === 'check' || state.marker === 'mate')
+    )
+      for (const line of state.checks ?? []) {
+        const from = line.slice(0, 2),
+          to = line.slice(2, 4)
+        path(from, to, state.marker === 'mate' ? '#be882d' : '#a34336')
+        mark(from, state.marker === 'mate' ? '#d5a74e' : '#b84a3b')
+      }
     if (state.marker && s)
       pulseRing = mark(
         s,
@@ -444,10 +462,33 @@ function createScene(
     }
     dirty = true
   }
-  const sound = createSound(),
+  let activeBeat: MoveBeat | undefined
+  let landed = false
+  const sound = createSound(() => settings.sound),
     badge = makeBadge(host)
-  const wake = () => sound.wake(settings.sound)
-  document.addEventListener('pointerdown', wake, { capture: true })
+  const haloMat = keepM(
+    new T.MeshBasicMaterial({
+      color: 0xffe0a1,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    }),
+  )
+  const halo = new T.Mesh(keepG(new T.RingGeometry(0.44, 0.48, 64)), haloMat)
+  halo.rotation.x = -Math.PI / 2
+  halo.visible = false
+  world.add(halo)
+  function land() {
+    if (!activeBeat || landed) return
+    landed = true
+    host.dataset.phase = 'impact'
+    pulseStart = performance.now()
+    sound.play(state.marker, Boolean(activeBeat.victim))
+    badge.impact(state, settings.reduced)
+    effectRunning = Boolean(state.marker)
+    redrawGuides()
+    activeBeat.onLand()
+  }
   let effectRunning = false
   const gleam = addMesh(
     keepG(new T.PlaneGeometry(W + 0.24, H + 0.24)),
@@ -525,6 +566,9 @@ function createScene(
       }
     }
     motions.length = 0
+    activeBeat = undefined
+    halo.visible = false
+    host.dataset.phase = 'idle'
     for (const value of stones.values())
       value.group.position.copy(point(value.square))
     world.rotation.z = 0
@@ -558,12 +602,15 @@ function createScene(
         duration = 490
         flightKind = 'chapter'
       }
-      badge.set(next.marker)
+      if (next.transition !== 'move' && activeBeat) settle()
+      badge.set(activeBeat && !landed ? undefined : next)
       redrawGuides()
       return
     }
     settle()
     state = next
+    activeBeat = next.beat
+    landed = false
     const previous = new Map(stones),
       remaining = new Map(stones),
       desired = position(next.fen)
@@ -627,18 +674,24 @@ function createScene(
     }
     motionStart = pulseStart = performance.now()
     flightKind = next.transition
-    effectRunning = Boolean(next.marker)
+    effectRunning = !activeBeat && Boolean(next.marker)
     duration = !animated
       ? 0
       : flightKind === 'chapter'
         ? 490
         : flightKind === 'branch' || flightKind === 'jump'
           ? 375
-          : 220
+          : (activeBeat?.duration ?? 220)
     if (animated && flightKind === 'chapter') makeSheet(old)
-    if (changed && previous.size)
-      sound.play(next, settings.sound, Boolean(previous.get(dest)))
-    badge.set(next.marker)
+    badge.set(activeBeat ? undefined : next)
+    if (activeBeat) {
+      host.dataset.phase = 'travel'
+      if (!animated) {
+        land()
+        activeBeat = undefined
+        host.dataset.phase = 'idle'
+      }
+    }
     redrawGuides()
   }
   const ray = new T.Raycaster(),
@@ -666,7 +719,7 @@ function createScene(
     onSquare,
     () => state,
     () => settings,
-    () => sound.wake(settings.sound),
+    sound.wake,
   )
   let baseDistance = 20
   function resetCamera() {
@@ -711,16 +764,42 @@ function createScene(
     const now = performance.now(),
       time = duration ? Math.min(1, (now - motionStart) / duration) : 1
     if (motions.length || sheet) {
-      const ease = time * time * (3 - 2 * time)
+      const phase = activeBeat ? pose(activeBeat, time) : undefined
+      const ease = phase?.travel ?? time * time * (3 - 2 * time)
       for (const m of motions) {
         if (m.fade) {
-          for (const mat of m.fade) mat.opacity = Math.max(0, 1 - time * 1.8)
-          m.stone.group.scale.setScalar(1 - 0.08 * ease)
+          const fade = phase?.fade ?? Math.min(1, time * 1.8)
+          for (const mat of m.fade) mat.opacity = 1 - fade
+          if (phase && activeBeat) {
+            const direction = point(activeBeat.to)
+              .sub(point(activeBeat.from))
+              .normalize()
+            m.stone.group.position
+              .copy(m.from)
+              .addScaledVector(direction, 0.47 * fade)
+            m.stone.group.position.y += 0.12 * Math.sin(Math.PI * fade)
+          }
+          m.stone.group.scale.setScalar(1 - 0.4 * fade)
         } else {
           m.stone.group.position.lerpVectors(m.from, m.to, ease)
-          m.stone.group.position.y += Math.sin(Math.PI * time) * 0.07
+          m.stone.group.position.y +=
+            phase?.lift ?? Math.sin(Math.PI * time) * 0.07
+          if (phase)
+            m.stone.group.scale.set(
+              1 + phase.squash,
+              1 - phase.squash,
+              1 + phase.squash,
+            )
           if (m.entering) m.stone.group.scale.setScalar(0.15 + 0.85 * ease)
         }
+      }
+      if (activeBeat && phase && time >= contact) {
+        land()
+        halo.visible = true
+        halo.position.copy(point(activeBeat.to))
+        halo.position.y = 0.047
+        halo.scale.setScalar(1 + phase.after * (activeBeat.victim ? 1.1 : 0.62))
+        haloMat.opacity = (1 - phase.after) * 0.92
       }
       if (sheet) {
         sheet.rotation.z = Math.PI * 0.94 * ease
@@ -734,8 +813,11 @@ function createScene(
       }
       if (time === 1) settle()
     }
-    if (state.marker && !settings.reduced) {
-      const t = Math.min(1, (now - pulseStart) / 650),
+    if (state.marker && (!activeBeat || landed) && !settings.reduced) {
+      const t = Math.min(
+          1,
+          (now - pulseStart) / (state.marker === 'mate' ? 1250 : 760),
+        ),
         wave = Math.sin(t * Math.PI)
       effectRunning = t < 1
       if (keyArc) keyArc.rotation.y = t * Math.PI * 1.8
@@ -752,7 +834,7 @@ function createScene(
     } else {
       effectRunning = false
       world.rotation.z = 0
-      gleam.visible = state.marker === 'mate'
+      gleam.visible = state.marker === 'mate' && (!activeBeat || landed)
       ;(gleam.material as T.MeshBasicMaterial).opacity = 0.12
     }
     renderer.render(scene, camera)
@@ -764,16 +846,19 @@ function createScene(
       const faceChanged =
         o.skin !== settings.skin || o.coordinates !== settings.coordinates
       settings = { ...o }
+      sound.sync()
       ctrl.enabled = settings.rotate
       canvas.style.cursor = settings.rotate ? 'grab' : 'pointer'
-      if (faceChanged || settings.reduced) settle()
+      if (faceChanged || settings.reduced) {
+        land()
+        settle()
+      }
       if (faceChanged) skin()
       redrawGuides()
     },
     dispose() {
       disposed = true
       renderer.setAnimationLoop(null)
-      document.removeEventListener('pointerdown', wake, true)
       observer.disconnect()
       unbind()
       badge.dispose()

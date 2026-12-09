@@ -37,6 +37,8 @@ export interface BoardState {
   marker?: "check" | "mate" | "key";
   transition?: "move" | "branch" | "chapter" | "jump";
   annotated?: string[];
+  checks?: string[];
+  beat?: import("./board/motion").MoveBeat;
 }
 export interface BoardSettings {
   skin: "wood" | "metal";
@@ -44,6 +46,8 @@ export interface BoardSettings {
   paths: boolean;
   guides: boolean;
   sound: boolean;
+  coachVoice: boolean;
+  demoVoice: boolean;
   reduced: boolean;
   rotate: boolean;
 }

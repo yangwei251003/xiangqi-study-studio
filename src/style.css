@@ -1262,3 +1262,25 @@ select:focus-visible {
     flex-basis: 100%;
   }
 }
+
+.board-callout {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  z-index: 2;
+  transform: translateX(-50%);
+  pointer-events: none;
+  padding: .25em 1em .29em;
+  border: 1px solid #a5c8d3;
+  border-radius: 3px;
+  color: #fff;
+  background: #345c73;
+  box-shadow: 0 3px 13px #18221b44;
+  font: 650 clamp(14px, 1.4vw, 19px)/1.35 "Noto Serif SC","Songti SC",SimSun,serif;
+  letter-spacing: .12em;
+}
+@media (max-width: 540px) {
+  .board-callout {font-size: 13px; padding: .12em .58em; letter-spacing: .055em; top: 4px}
+}
+.board-callout[data-kind=check] {background: #973d32; border-color: #efb19a}
+.board-callout[data-kind=mate] {color: #412e18; background: linear-gradient(110deg,#edc47b,#ffe9a9,#e7b66a); border-color: #ffe4ac}

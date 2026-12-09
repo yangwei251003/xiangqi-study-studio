@@ -1,5 +1,5 @@
 import type { BoardSettings, BoardState } from '../types'
-import { lastSquares } from './art'
+import { beatTitle } from './motion'
 
 export function bindInput(
   canvas: HTMLCanvasElement,
@@ -106,78 +106,34 @@ export function bindInput(
     status.remove()
   }
 }
-export function createSound() {
-  let audio: AudioContext | undefined
-  return {
-    wake(allow: boolean) {
-      if (!allow) return
-      try {
-        audio ??= new AudioContext()
-        if (audio.state === 'suspended') void audio.resume().catch(() => {})
-      } catch {}
-    },
-    play(s: BoardState, allow: boolean, capture: boolean) {
-      if (
-        !allow ||
-        !audio ||
-        audio.state !== 'running' ||
-        !lastSquares(s.last).length
-      )
-        return
-      const tones =
-        s.marker === 'mate'
-          ? [460, 580, 710]
-          : s.marker === 'check'
-            ? [460, 585]
-            : s.marker === 'key'
-              ? [435, 615]
-              : [capture ? 238 : 335]
-      tones.forEach((hz, i) => {
-        const ctx = audio!,
-          now = ctx.currentTime + i * 0.083,
-          osc = ctx.createOscillator(),
-          gain = ctx.createGain()
-        osc.type = 'sine'
-        osc.frequency.setValueAtTime(hz, now)
-        osc.frequency.exponentialRampToValueAtTime(hz * 0.64, now + 0.1)
-        gain.gain.setValueAtTime(0.0001, now)
-        gain.gain.exponentialRampToValueAtTime(0.095, now + 0.006)
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16)
-        osc.connect(gain)
-        gain.connect(ctx.destination)
-        osc.start(now)
-        osc.stop(now + 0.17)
-        osc.onended = () => {
-          osc.disconnect()
-          gain.disconnect()
-        }
-      })
-    },
-    dispose() {
-      if (audio) void audio.close().catch(() => {})
-    },
-  }
-}
 export function makeBadge(host: HTMLElement) {
   const badge = document.createElement('span')
-  badge.style.cssText =
-    'position:absolute;left:50%;top:8%;transform:translateX(-50%);z-index:1;font:600 15px/1.6 "Microsoft YaHei",sans-serif;padding:1px 12px;border-radius:3px;box-shadow:0 2px 9px #0002;pointer-events:none'
-  host.appendChild(badge)
+  badge.className = 'board-callout'
   badge.hidden = true
+  const frame = host.closest('.boardframe') ?? host
+  frame.appendChild(badge)
   return {
-    set(mark: BoardState['marker']) {
-      badge.hidden = !mark
-      badge.textContent =
-        mark === 'mate'
-          ? '绝杀'
-          : mark === 'check'
-            ? '将军'
-            : mark === 'key'
-              ? '妙手'
-              : ''
-      badge.style.background =
-        mark === 'mate' ? '#e9c46c' : mark === 'check' ? '#993e30' : '#355f85'
-      badge.style.color = mark === 'mate' ? '#3e311b' : '#fff'
+    set(state?: BoardState) {
+      const label = (state && beatTitle(state)) || ''
+      if (badge.textContent !== label) badge.textContent = label
+      badge.hidden = !label
+      badge.dataset.kind = state?.marker || ''
+    },
+    impact(state: BoardState, reduced: boolean) {
+      this.set(state)
+      if (!reduced && state.marker && badge.animate)
+        badge.animate(
+          [
+            { opacity: 0, transform: 'translate(-50%, 4px) scale(.91)' },
+            {
+              opacity: 1,
+              transform: 'translate(-50%, 0) scale(1.04)',
+              offset: 0.52,
+            },
+            { opacity: 1, transform: 'translate(-50%, 0) scale(1)' },
+          ],
+          { duration: state.marker === 'mate' ? 510 : 310, easing: 'ease-out' },
+        )
     },
     dispose: () => badge.remove(),
   }
