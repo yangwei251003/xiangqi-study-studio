@@ -32,6 +32,7 @@ interface Session {
   home: number;
   reviewKey?: string;
   pendingReply?: boolean;
+  bookReply?: string;
 }
 const defaults: BoardSettings = {
   skin: "wood",
@@ -118,6 +119,8 @@ function persist() {
 }
 function cancel() {
   generation++;
+  state.pendingReply = false;
+  delete state.bookReply;
   engineBusy = false;
   if (playing) {
     clearInterval(playing);
@@ -244,11 +247,31 @@ function relatedStudies() {
     .slice(0, 2)
     .map((v) => v.s);
 }
+function acceptReply(move: string) {
+  appendMove(move);
+  if (state.mode !== "apply" && state.mode !== "memory") return;
+  reviewHidden = state.mode === "memory";
+  if (
+    state.ply === getLine().moves.length &&
+    state.index < study.lines.length
+  ) {
+    if (!isErrorLine(getLine()))
+      record("done", study.id, { id: study.id, mode: state.mode });
+    feedback = "本线练习完成。";
+  }
+}
 async function resumeReply() {
   const t = generation;
   engineBusy = true;
   renderSide();
   try {
+    if (
+      state.bookReply &&
+      g.legalMoves().map(moveToUcci).includes(state.bookReply)
+    ) {
+      acceptReply(state.bookReply);
+      return;
+    }
     const a = await analyse(
       getRoot(),
       getLine().moves.slice(0, state.ply),
@@ -259,13 +282,14 @@ async function resumeReply() {
     if (t !== generation) return;
     if (g.legalMoves().map(moveToUcci).includes(a.best)) {
       feedback = a.engine + " · " + positionExplanation(g.fen, a.best, a.pv);
-      appendMove(a.best);
+      acceptReply(a.best);
     }
   } catch (e) {
     if (t === generation) feedback = (e as Error).message;
   } finally {
     if (t === generation) {
       state.pendingReply = false;
+      delete state.bookReply;
       engineBusy = false;
       draw();
     }
@@ -874,10 +898,15 @@ async function inputMove(m: string) {
       : mode === "memory" || mode === "apply"
         ? getLine().moves[state.ply]
         : undefined;
+  engineBusy = true;
+  state.pendingReply = true;
+  state.bookReply = reply;
+  persist();
+  renderSide();
   try {
+    if (reply && !settings.reduced)
+      await new Promise((resolve) => setTimeout(resolve, 240));
     if (!reply) {
-      engineBusy = true;
-      renderSide();
       const a = await analyse(
         getRoot(),
         getLine().moves.slice(0, state.ply),
@@ -901,23 +930,13 @@ async function inputMove(m: string) {
       !g.legalMoves().map(moveToUcci).includes(reply)
     )
       return;
-    appendMove(reply);
-    if (state.mode === "memory" || state.mode === "apply") {
-      reviewHidden = mode === "memory";
-      if (
-        state.ply === getLine().moves.length &&
-        state.index < study.lines.length
-      ) {
-        if (!isErrorLine(getLine()))
-          record("done", study.id, { id: study.id, mode });
-        feedback = "本线练习完成。";
-      }
-    }
+    acceptReply(reply);
   } catch (e) {
     if (token === generation) feedback = "计算未完成：" + (e as Error).message;
   } finally {
     if (token === generation) {
       state.pendingReply = false;
+      delete state.bookReply;
       engineBusy = false;
       draw();
     }
