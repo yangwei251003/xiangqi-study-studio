@@ -84,44 +84,8 @@ def replay(moves,fen=INITIAL):
 def sort_targets(board,squares):
     return sorted(squares,key=lambda t:(-VALUE[board[t].lower()],t))
 def note(fen,m,after,previous=None):
-    board,now=board_at(fen),board_at(after)
-    a,b=m[:2],m[2:]; p=board[a]; t=p.lower(); red=p.isupper()
-    body=''; target=board.get(b); who='红' if red else '黑'
-    checks=checkers(now,red); enemies=attacked(now,b); friends=attacked(now,b,False)
-    old_enemies=attacked(board,a); old_friends=attacked(board,a,False)
-    new_targets=sort_targets(now,{s for s in enemies-old_enemies if now[s].lower() in 'rnc'})
-    new_friends=sort_targets(now,{s for s in friends-old_friends if now[s].lower() in 'rnc'})
-    if target: body+=('在'+b+'兑回' if previous and previous[2:]==b else '在'+b+'吃掉')+name(target)+'。'
-    if checks:
-        if b not in checks:
-            c=sorted(checks)[0]; body+='腾开线路，由'+desc(now,c)+'将军，必须先解将。'
-        elif len(checks)>1: body+='同时形成两路将军，解将要兼顾两条攻击线。'
-        elif t=='c':
-            king=next(s for s,q in now.items() if q==('k' if red else 'K'))
-            h=next(s for s in path(b,king) if s in now); body+='借'+desc(now,h)+'作炮架叫将，守方须处理这条炮线。'
-        else: body+='从'+b+'叫将，下一着先核对对方的合法解将点。'
-    elif new_targets:
-        body+=('同时瞄住'+'和'.join(desc(now,s) for s in new_targets[:2])+'，先算对方能否一着兼顾。' if len(new_targets)>1 else '现在直接瞄住'+desc(now,new_targets[0])+'，先查它的退路和保护。')
-    elif new_friends:
-        body+='从'+b+'新照应'+desc(now,new_friends[0])+'；交换之前可以沿这条线检查回吃。'
-    elif t=='p':
-        side='已过河，除向前一步外还能横走。' if ((red and int(b[1])>=5) or (not red and int(b[1])<=4)) else '还在本方河岸，注意身后子力能否利用腾出的格点。'
-        body+=name(p)+'到了'+b+'，'+side
-    elif t in 'abk':
-        if t=='b':
-            body+=name(p)+'从'+a+'走到'+b+'，象眼在'+square((xy(a)[0]+xy(b)[0])//2,(xy(a)[1]+xy(b)[1])//2)+'；防守换向后留意原侧的薄处。'
-        elif t=='a': body+=name(p)+'换守'+b+'，比较九宫两侧哪一路还可通车。'
-        else: body+=name(p)+'改站'+b+'；下一次照将需要重新计算宫内退路。'
-    elif t=='n':
-        x,y=xy(a);u,v=xy(b);leg=square(x+((u-x)//2 if abs(x-u)==2 else 0),y+((v-y)//2 if abs(y-v)==2 else 0))
-        body+='马经'+leg+'这一马腿跳到'+b+'；下一步观察这里的进退空间。'
-    else:
-        allies=sort_targets(now,friends); en=sort_targets(now,enemies)
-        if allies: body+='从'+b+'照应'+desc(now,allies[0])+'，后续交换要算这个联络点。'
-        elif en: body+='落在'+b+'后瞄住'+desc(now,en[0])+'，应把对方的守子也算进去。'
-        else: body+=name(p)+'从'+a+'转到'+b+'，后续可比较这一'+('横线' if m[1]==m[3] else '纵线')+'上的出路。'
-    return wxf(fen,m)+'。'+body
-
+    from positional import describe_position
+    return describe_position([fen,after],[m],[wxf(fen,m)],0)
 
 def indexed_positions(moves,fen=INITIAL):
     """Lightweight offline index. Chosen scores go through legal replay on publication."""

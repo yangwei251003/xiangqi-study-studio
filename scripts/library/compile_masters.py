@@ -23,9 +23,13 @@ def category(g):
     if '全国' in e and any(t in e for t in ('个人','团体')): return '全国赛'
     return '其他'
 def select(records):
+    lock=Path(__file__).with_name('selection.json')
+    if lock.exists():
+        by_id={g['id']:g for g in records}
+        return [by_id[i] for i in json.loads(lock.read_text('utf8'))]
     chosen=[]
     for cat,seed in [('全国赛',1692),('象甲',3472)]:
-        options=[g for g in records if category(g)==cat and len(g['moves'])>=36]
+        options=[g for g in records if category(g)==cat and '轮' in g['event'] and len(g['moves'])>=52]
         group=[next(g for g in options if g['id']==seed)]
         while len(group)<26:
             freq=Counter(g['ecco'][:3] for g in group)
@@ -36,7 +40,8 @@ def select(records):
         chosen.extend(group)
     return chosen
 def note_list(positions,moves):
-    return [note(positions[i],m,positions[i+1],moves[i-1] if i else None) for i,m in enumerate(moves)]
+    from positional import annotate
+    return annotate(moves,positions[0])
 def opening_label(g):
     return g['ecco'].split('. ',1)[-1].replace('其他','别变').strip()
 def full(g):
