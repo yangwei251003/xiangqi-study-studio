@@ -18,7 +18,7 @@ self.addEventListener("fetch", (event) => {
     (async () => {
       const cache = await caches.open(CACHE);
       let response;
-      if (/\/assets\/.+-[\w-]{8}\.\w+$/.test(url.pathname)) {
+      if (/\/assets\/.+-[\w-]{8}\.\w+$/.test(url.pathname) || url.pathname.includes("/engine/pikafish-v1/")) {
         response = await cache.match(req);
       }
       try {
