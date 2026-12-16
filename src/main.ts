@@ -44,7 +44,7 @@ import {
   replaceTask,
   reviewItems,
 } from "./planner";
-import { parseImport, notation, Game, START_FEN } from "./chess";
+import { parseImportPreview, notation, Game, START_FEN } from "./chess";
 import { analyse } from "./engine";
 import type { Study } from "./types";
 
@@ -226,7 +226,7 @@ function accountModal() {
 function importModal() {
   modal(
     "导入棋谱",
-    '<form id="importform"><label>谱名<input name="title" placeholder="我的实战复盘" maxlength="100"></label><label>读取文件<input type="file" id="pgnfile" accept=".pgn,.txt"></label><label>中文着法或 ICCS 坐标<textarea name="moves" rows="5" required placeholder="1. 炮二平五 马8进7  2. 马二进三 车9平8"></textarea></label><p class="quiet">支持象棋 PGN、起始 FEN 标签及主线着法。分支与原文件中的注释会略过。</p><div id="parsemsg" role="status"></div><button class="primary" type="submit">检查并导入</button></form>',
+    '<form id="importform"><label>谱名<input name="title" placeholder="我的实战复盘" maxlength="100"></label><label>读取文件<input type="file" id="pgnfile" accept=".pgn,.txt"></label><label>中文着法或 ICCS 坐标<textarea name="moves" rows="5" required placeholder="1. 炮二平五 马8进7  2. 马二进三 车9平8"></textarea></label><p class="quiet">支持象棋 PGN、起始 FEN 标签及主线着法。分支与原文件中的注释会略过。</p><div id="parsemsg" role="status"></div><button class="primary" type="submit">检查并预览</button></form>',
   );
 }
 function importReady(s: Study) {
@@ -519,12 +519,22 @@ document.addEventListener("submit", async (e) => {
         b.disabled = false;
       }
     } else if (f.id === "importform") {
-      const s = parseImport(
+      const { study, variations, comments } = parseImportPreview(
         String(data.get("moves")),
         String(data.get("title")),
       );
-      addImport(s);
-      importReady(s);
+      modal(
+        "确认导入主线",
+        "<h3>" + esc(study.title) + "</h3><p>主线 " + study.lines[0].moves.length +
+        " 个半回合。将略过 " + variations + " 个分支、" + comments +
+        " 条批注。</p><p>仅保存主线，原文件不会被改写。如需保留分支和批注，请另存原谱。</p>" +
+        '<div class="actions">' + btn("close", "取消") +
+        '<button class="primary" type="button" id="confirm-import">确认导入</button></div>',
+      );
+      document.querySelector("#confirm-import")!.addEventListener("click", () => {
+        addImport(study);
+        importReady(study);
+      }, { once: true });
     }
   } catch (err) {
     const dest = f.querySelector<HTMLElement>("#parsemsg,#loginmsg,#pairmsg");

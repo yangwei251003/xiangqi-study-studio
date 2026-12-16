@@ -111,15 +111,34 @@ export function parseMoves(input: string, fen?: string) {
   return moves;
 }
 export function parseImport(text: string, title: string): Study {
-  const fen = text.match(/\[FEN\s+"([^"]+)"\]/i)?.[1];
+  return parseImportPreview(text, title).study;
+}
+
+// One pass keeps parentheses inside comments separate from PGN variations.
+export function parseImportPreview(text: string, title: string) {
+  let cleaned = "", depth = 0, comments = 0, variations = 0;
+  let fen: string | undefined;
+  const parts = text.match(/\[[^\]]*\]|\{[^}]*\}|;[^\r\n]*|[(){}[\]]|[^()[\]{};]+/g) ?? [];
+  for (const part of parts) {
+    if (part.startsWith("[") && part.endsWith("]")) {
+      if (!depth && !fen) fen = part.match(/^\[FEN\s+"([^"]+)"\]/i)?.[1];
+    } else if (part.startsWith(";") || (part.startsWith("{") && part.endsWith("}"))) {
+      comments++;
+    } else if (part === "(") {
+      depth++;
+      variations++;
+    } else if (part === ")") {
+      if (!depth) throw Error("棋谱含多余的分支结束符。");
+      depth--;
+    } else if (/^[\[\]{}]$/.test(part)) {
+      throw Error("棋谱标签或批注不完整。");
+    } else if (!depth) {
+      cleaned += part;
+    }
+    if (!depth) cleaned += " ";
+  }
+  if (depth) throw Error("棋谱中的分支未闭合。");
   if (fen) parseFen(fen);
-  // Only the main line is imported; comments and parenthesized alternatives are removed.
-  let cleaned = text
-    .replace(/\[[^\]]*\]/g, " ")
-    .replace(/\{[^}]*\}/gs, " ")
-    .replace(/;[^\n]*/g, " ");
-  while (/\([^()]*\)/.test(cleaned))
-    cleaned = cleaned.replace(/\([^()]*\)/g, " ");
   const moves = parseMoves(cleaned, fen);
   const residue = cleaned
     .normalize("NFKC")
@@ -131,7 +150,7 @@ export function parseImport(text: string, title: string): Study {
     .replace(/1\/2-1\/2|1-0|0-1|\$\d+|[\d\s.,，、。…+#!?*:\-]/g, "");
   if (residue.trim())
     throw Error("步谱含无法识别的文字：" + residue.trim().slice(0, 18));
-  return {
+  const study: Study = {
     id: "private-" + crypto.randomUUID(),
     kind: "master",
     title: title.trim() || "我的复盘",
@@ -140,6 +159,7 @@ export function parseImport(text: string, title: string): Study {
     tags: ["个人棋谱"],
     lines: [{ name: "实战主线", moves }],
   };
+  return { study, variations, comments };
 }
 export function positionExplanation(
   fen: string,
