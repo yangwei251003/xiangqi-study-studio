@@ -1304,3 +1304,7 @@ select:focus-visible {
   .boardtools .mobile-board-guide span { display: inline; }
   .boardtools button { min-width: 36px; min-height: 30px; justify-content: center; }
 }
+.forks,.fork-note{padding:15px 16px;border:1px solid #c7b896;border-radius:14px;background:#faf4e5;color:#443222;margin:14px 0;line-height:1.65;overflow-wrap:anywhere}
+.forks h2,.forks h3{margin:6px 0;font-size:18px}
+.forks article{border-top:1px solid #cdbf9f;margin-top:14px;padding-top:12px}
+.forks summary{padding:10px 0;cursor:pointer}.forks a,.forks small{color:#78451f}

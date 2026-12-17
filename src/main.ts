@@ -44,6 +44,7 @@ import {
   replaceTask,
   reviewItems,
 } from "./planner";
+import { forks,uid,valid } from "./forks";
 import { parseImportPreview, notation, Game, START_FEN } from "./chess";
 import { analyse } from "./engine";
 import type { Study } from "./types";
@@ -434,6 +435,15 @@ async function action(a: string, v: string) {
       if (s) {
         showStudy(s);
         await readerAction("ply", n);
+      }
+      return;
+    }
+    case "fork": {
+      const f=forks().find(x=>uid(x)===v);
+      const s=f&&findStudy(f.id);
+      if(f&&s&&valid(f,s)){
+        beginReview(s,f.index,f.ply,undefined,v);
+        navigate("reader",true);
       }
       return;
     }

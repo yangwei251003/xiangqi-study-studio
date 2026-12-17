@@ -1,6 +1,7 @@
 import { publicStudies, findStudy } from "./library";
 import { allEvents, last, record } from "./storage";
 import { btn, esc, icon, modal, closeModal, toast } from "./ui";
+import { forkList } from "./forks";
 export const dateKey = (d = new Date()) =>
   d.getFullYear() +
   "-" +
@@ -134,6 +135,7 @@ export function planHTML() {
     '</section><aside class="sheet"><div class="sectitle"><h2>复习清单</h2>' +
     icon("book") +
     "</div>" +
+    forkList(findStudy) +
     (reviewList
       ? '<div class="choices">' + reviewList + "</div>"
       : "<p>独立练习中的错题，以及标为「重点」「待复习」的局面会出现在这里。</p>") +

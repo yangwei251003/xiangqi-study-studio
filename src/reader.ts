@@ -28,6 +28,7 @@ import { featured } from "./featured";
 import { read, save, last, record } from "./storage";
 import { esc, icon, btn, modal, closeModal, toast, safeUrl } from "./ui";
 
+import {remember,complete} from "./forks";
 type Mode = "read" | "memory" | "apply" | "duel";
 interface Session {
   id: string;
@@ -37,6 +38,8 @@ interface Session {
   mode: Mode;
   origin: number;
   home: number;
+  forkSeen?: boolean;
+  forkTask?: string;
   reviewKey?: string;
   pendingReply?: boolean;
   bookReply?: string;
@@ -245,6 +248,7 @@ function visit(
   cancel();
   state.pendingReply = false;
   feedback = "";
+  delete state.forkTask;
   state.index = index;
   state.ply = ply;
   draw(transition);
@@ -929,6 +933,7 @@ function renderSide() {
       hidden ? "先观察子力和攻守次序。想看候选着时，可点下方「指导」。" : desc,
     ) +
     "</p>" +
+    (state.forkTask ? '<p class="fork-note">首处分歧 · 回忆指定一着</p>' : state.forkSeen ? '<p class="fork-note">已保存首次分歧</p>'+btn("nav","打开复习卡",{value:"plan",icon:"target"}) : "") +
     (finding
       ? '<p class="feedback">复盘建议 · ' + esc(finding.text) + "</p>"
       : "") +
@@ -1085,6 +1090,27 @@ async function inputMove(m: string) {
     wanted = l.moves[state.ply],
     choices = mode === "duel" || mode === "read" ? [] : choicesAt(),
     candidate = choices.find((v) => v.move === m);
+  const target = state.forkTask;
+  if (target && mode==="memory" && wanted) {
+    if(m!==wanted){
+      feedback=candidate?"这也是一条收录变例。请再试指定谱线。":"与指定谱线不同，请再试一次。";
+      draw();toast(feedback);return;
+    }
+    delete state.forkTask;
+    appendMove(m);
+    state.mode="read";reviewHidden=false;
+    feedback=complete(target)?"已回忆首处分歧。可以沿当前谱线继续研究。":"本次走对了，浏览器未能保存进度。";
+    draw("move","coach");toast(feedback);return;
+  }
+  let captured=false;
+  if ((mode==="apply"||mode==="read"||mode==="duel") && !state.reviewKey && !state.forkSeen &&
+    (study.kind==="opening"||study.kind==="master") && wanted && m!==wanted &&
+    state.index<study.lines.length && !isErrorLine(l)) {
+    const alternative=choicesAt().find(x=>x.move===m);
+    captured=remember(study,state.index,state.ply,g.fen,m,alternative?study.lines[alternative.idx].name:"");
+    state.forkSeen=captured;
+    if(captured)toast("首次分歧已存入学习计划");
+  }
   if (mode === "memory" && wanted && m !== wanted) {
     feedback = "这着偏离所选谱序。可以点「指导」回忆本谱，或切到实战应变比较。";
     record("mistake", study.id + "@" + key(), {
@@ -1512,13 +1538,15 @@ export function beginReview(
   index: number,
   ply: number,
   reviewKey?: string,
+  forkTask?: string,
 ) {
   openStudy(s);
   state.index = index;
   state.ply = ply;
   state.home = index;
   state.origin = ply;
-  state.mode = "apply";
+  state.mode = forkTask ? "memory":"apply";
+  state.forkTask = forkTask;
   state.reviewKey = reviewKey;
   reviewHidden = true;
 }
@@ -1772,6 +1800,8 @@ export async function readerAction(act: string, v: string): Promise<boolean> {
       break;
     }
     case "tryline":
+      delete state.forkTask;
+      state.forkSeen=false;
       cancel();
       state.mode = "apply";
       state.origin = state.ply;
@@ -1805,6 +1835,8 @@ export async function readerAction(act: string, v: string): Promise<boolean> {
       );
       break;
     case "setmode":
+      delete state.forkTask;
+      state.forkSeen=false;
       cancel();
       state.mode = v as Mode;
       if (state.mode === "duel") {warmEngine();warmStrong();}
@@ -1816,6 +1848,8 @@ export async function readerAction(act: string, v: string): Promise<boolean> {
       draw();
       break;
     case "backmain":
+      delete state.forkTask;
+      state.forkSeen=false;
       state.mode = "read";
       reviewHidden = false;
       visit(
